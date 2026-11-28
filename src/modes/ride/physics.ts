@@ -269,9 +269,13 @@ export class BikePhysics {
           : 0,
       );
       const lean = Number(input.leanB) - Number(input.leanF);
-      // Bounded angular control; drivetrain alone supplies forward traction.
-      if (lean)
-        this.chassis.applyTorque(lean * (this.grounded ? 26 : 17), true);
+      const balance =
+        -this.chassis.getAngle() * 12 -
+        this.chassis.getAngularVelocity() * 3.2;
+      this.chassis.applyTorque(
+        balance + lean * (this.grounded ? 26 : 17),
+        true,
+      );
       this.hipJoint.setMotorSpeed(
         lean * 1.8 - this.hipJoint.getJointAngle() * 7,
       );

@@ -2,6 +2,7 @@ import { expect, type Page } from "@playwright/test";
 export const categoryFor: Record<string, string> = {
   "neural-query-optimizer": "ai",
   "workplace-safety-vision": "ai",
+  "aegis-urban-evacuation": "algorithms",
   "llm-reliability-control-plane": "systems",
   "fault-tolerant-ml-telemetry": "systems",
   tradeflow: "quant",

@@ -7,6 +7,7 @@ const TradeflowDemo = React.lazy(() => import("./TradeflowDemo"));
 const WarehouseRoutingDemo = React.lazy(() => import("./WarehouseRoutingDemo"));
 const MoneyballDemo = React.lazy(() => import("./MoneyballDemo"));
 const WorkplaceSafetyDemo = React.lazy(() => import("./WorkplaceSafetyDemo"));
+const AegisRoutingDemo = React.lazy(() => import("./AegisRoutingDemo"));
 
 export const demos: Record<
   string,
@@ -19,4 +20,5 @@ export const demos: Record<
   "spatial-wasm": WarehouseRoutingDemo,
   "hmm-risk": MoneyballDemo,
   "case-study": WorkplaceSafetyDemo,
+  "aegis-routing": AegisRoutingDemo,
 };

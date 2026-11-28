@@ -36,6 +36,14 @@ describe("physical bicycle", () => {
     expect(Math.abs(b.position.x - 3)).toBeLessThan(0.3);
     expect(Math.abs(b.rear.getAngle())).toBeGreaterThan(0.2);
   });
+  it("keeps a beginner upright while pedaling without lean corrections", () => {
+    const b = new BikePhysics(buildTrack());
+    for (let i = 0; i < 120 * 20 && b.position.x < 40 && !b.crashed; i++)
+      b.step({ ...emptyInput(), accel: true });
+    expect(b.crashed).toBe(false);
+    expect(b.position.x).toBeGreaterThan(33);
+    expect(Math.abs(b.chassis.getAngle())).toBeLessThan(Math.PI / 3);
+  });
   it("releases attachment joints on crash and preserves ragdoll joints", () => {
     const b = new BikePhysics(flat());
     const count = b.world.getJointCount();

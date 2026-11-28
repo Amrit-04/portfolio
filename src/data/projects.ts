@@ -23,7 +23,8 @@ export type DemoType =
   | 'spatial-wasm'
   | 'oms-fsm'
   | 'hmm-risk'
-  | 'case-study';
+  | 'case-study'
+  | 'aegis-routing';
 
 export interface ProjectDefinition {
   id: string;
@@ -513,6 +514,63 @@ export const PROJECTS: ProjectDefinition[] = [
     },
     demoType: 'case-study',
     lensRank: { aiml: 7, ds: 7, fintech: 6, sde: 7 },
+  },
+  {
+    id: 'aegis-urban-evacuation',
+    title: 'AEGIS Urban Evacuation & Emergency Logistics Optimizer',
+    tagline: 'Browser-native city routing for emergency response across disrupted roads',
+    tier: 'B',
+    tierLabel: 'ROUTING SANDBOX',
+    stack: ['TypeScript', 'Preact', 'Web Workers', 'A*', 'Dijkstra', 'CSR Graph', 'Canvas 2D'],
+    problem:
+      'Emergency response depends on finding reliable routes through city streets as closures and changing travel costs affect access to hospitals and shelters.',
+    built: [
+      'Provides Seattle First Hill, Mumbai Fort, and seeded procedural city graph presets.',
+      'Implements Dijkstra and A* shortest-path search over a typed-array, CSR-backed road graph.',
+      'Runs the routing engine in a Web Worker and transfers typed-array results to the browser renderer.',
+      'Includes an interactive Canvas 2D interface for exploring routes and city scenarios.',
+    ],
+    decisions: [
+      {
+        decision: 'Compressed Sparse Row adjacency with typed arrays',
+        rationale: 'Keeps graph traversal data compact and cache-friendly for the routing engine.',
+        tradeoff: 'The graph must be rebuilt when its topology changes.',
+      },
+      {
+        decision: 'Euclidean distance divided by maximum road speed as the A* heuristic',
+        rationale: 'Provides an admissible lower bound on travel time while directing search toward the destination.',
+        tradeoff: 'The heuristic can be less informative when road speeds and congestion vary widely.',
+      },
+    ],
+    limitations: [
+      'The portfolio sandbox is a separate small-grid visualization; it does not load AEGIS city datasets or run its Web Worker.',
+      'The repository’s CBS and min-cost-flow classes are placeholders, not complete multi-agent optimization implementations.',
+    ],
+    metrics: [
+      {
+        label: 'Included city scenarios',
+        value: 'Seattle First Hill · Mumbai Fort · seeded grid',
+        benchmarkContext: 'Bundled presets and deterministic procedural generation',
+        sourceUrl: 'https://github.com/Amrit-04/AEGIS/blob/main/src/engine/scenarios.ts',
+      },
+      {
+        label: 'Road graph representation',
+        value: 'CSR adjacency · typed arrays',
+        benchmarkContext: 'Array-backed graph construction and traversal data',
+        sourceUrl: 'https://github.com/Amrit-04/AEGIS/blob/main/src/engine/graph.ts',
+      },
+      {
+        label: 'Shortest-path algorithms',
+        value: 'Dijkstra + A*',
+        benchmarkContext: 'Travel-time route search over city road graphs',
+        sourceUrl: 'https://github.com/Amrit-04/AEGIS/tree/main/src/engine',
+      },
+    ],
+    links: {
+      repo: 'https://github.com/Amrit-04/AEGIS',
+    },
+    demoType: 'aegis-routing',
+    lensRank: { aiml: 7, ds: 5, fintech: 7, sde: 4 },
   },
 ];
 

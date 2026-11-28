@@ -6,6 +6,7 @@ import { CATEGORIES, PaperDialog, PaperWall, ProjectPrint } from "./PaperWalls";
 import character from "../../assets/paper/character.webp";
 import processArt from "../../assets/paper/process.webp";
 import playgroundBike from "../../assets/paper/playground-bike.png";
+import { getAssetUrl } from "../../lib/assets";
 import { sfx } from "../../lib/sound";
 import "./paper-portfolio.css";
 
@@ -264,6 +265,7 @@ export default function PortfolioMode({
                       "MEASURE\nUNCERTAINTY.",
                       "FIND A\nBETTER WAY.",
                       "AN EXTRA\nPAIR OF EYES.",
+                      "WHEN ROADS\nCLOSE.",
                     ][frame]
                   }
                 </h2>
@@ -282,7 +284,7 @@ export default function PortfolioMode({
               </button>
               <button
                 aria-label="Next project in reel"
-                onClick={() => setFrame((f) => (f + 1) % 7)}
+                onClick={() => setFrame((f) => (f + 1) % PROJECTS.length)}
               >
                 →
               </button>
@@ -448,12 +450,14 @@ export default function PortfolioMode({
             <button className="bracket-link" onClick={() => setSocials(true)}>
               <span>[</span>SOCIALS<span>]</span>
             </button>
-            <button
+            <a
               className="bracket-link"
-              onClick={() => showWall("research")}
+              href={getAssetUrl("resumes/Amriteshkumar_Yadav_.pdf")}
+              download="Amriteshkumar_Yadav_Resume.pdf"
+              aria-label="Download résumé"
             >
-              <span>[</span>+STUFF<span>]</span>
-            </button>
+              <span>[</span>RESUME<span>]</span>
+            </a>
           </div>
           <figure className="process-print">
             <img

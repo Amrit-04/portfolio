@@ -25,6 +25,12 @@ const flows: Record<string, string[]> = {
     "Tracking / zones",
     "Alerts",
   ],
+  "aegis-routing": [
+    "City road graph",
+    "Road closures",
+    "Dijkstra / A*",
+    "Emergency route",
+  ],
 };
 const demoNotes: Record<string, string> = {
   "onnx-gnn":
@@ -41,6 +47,8 @@ const demoNotes: Record<string, string> = {
     "Interactive JavaScript routing sandbox. Native C++ performance above comes from the linked benchmark, not this browser.",
   "case-study":
     "Spatial geofencing simulation using moving points. This demo does not run a camera or YOLO model.",
+  "aegis-routing":
+    "Interactive portfolio sandbox, not the deployed AEGIS app. It uses a small sample grid and does not load AEGIS city datasets or its Web Worker.",
 };
 export function ProjectDetail({
   project,

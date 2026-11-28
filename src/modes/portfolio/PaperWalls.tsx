@@ -34,7 +34,7 @@ export const CATEGORIES = [
     id: "algorithms",
     label: "ALGO-\nRITHMS",
     name: "Algorithms",
-    projects: [5],
+    projects: [5, 7],
     stickers: ["A*", "C++", "GRAPHS", "2-opt"],
   },
   {
@@ -42,7 +42,7 @@ export const CATEGORIES = [
     label: "RE-\nSEARCH",
     name: "Research + résumé",
     projects: [],
-    stickers: [],
+    stickers: ["PPE", "OpenCV", "Intrusion", "YOLO"],
   },
   {
     id: "playground",
@@ -63,7 +63,74 @@ const shortTitles = [
   "MONEYBALL",
   "WAREHOUSE\nROUTING",
   "WORKPLACE\nSAFETY",
+  "AEGIS\nROUTING",
 ];
+const projectHeadings: Record<string, string[]> = {
+  "neural-query-optimizer": [
+    "NEURAL QUERY OPTIMIZER",
+    "EXPLAIN → ONNX",
+    "ZERO-SHOT PLAN SELECTION",
+    "GNN / PLAN CANDIDATES",
+    "TRAINING DATA / LIMITS",
+    "INSPECT THE PLAN STUDY",
+  ],
+  "llm-reliability-control-plane": [
+    "LLM RELIABILITY CONTROL PLANE",
+    "OTLP → DURABLE TRACE",
+    "INGESTION / COMPACTION",
+    "WAL / PARQUET / DUCKDB",
+    "LOCAL-FIRST TRADEOFFS",
+    "INSPECT THE TRACE",
+  ],
+  "fault-tolerant-ml-telemetry": [
+    "FAULT-TOLERANT TELEMETRY",
+    "PARTITIONS → DLQ",
+    "CHAOS / RECOVERY",
+    "ORDERED FEATURE STREAM",
+    "REPLAY BOUNDARIES",
+    "REPLAY A FAILURE",
+  ],
+  tradeflow: [
+    "TRADEFLOW / ORDER RISK",
+    "FIX ORDER → RISK → OMS",
+    "EVENTS / STATE / LATENCY",
+    "OUTBOX / IDEMPOTENCY",
+    "HOT-PATH TRADEOFFS",
+    "REPLAY AN ORDER",
+  ],
+  moneyball: [
+    "QUANTITATIVE ALPHA & RISK",
+    "FACTORS → HMM → CUDA",
+    "BACKTEST / TAIL RISK",
+    "WALK-FORWARD VALIDATION",
+    "SIMULATED CAPITAL ONLY",
+    "EXPLORE THE RISK MODEL",
+  ],
+  "warehouse-routing-engine": [
+    "WAREHOUSE ROUTING",
+    "A* + TSP / ROUTE ENGINE",
+    "REDIS CACHE / P50 LATENCY",
+    "EXACT DP VS 2-OPT",
+    "THE 2D GRID MODEL",
+    "EDIT AISLES. REPLAN.",
+  ],
+  "workplace-safety-vision": [
+    "WORKPLACE SAFETY",
+    "DETECT → TRACK → ALERT",
+    "2.0S ALERT COOLDOWN",
+    "FOOT-POINT GEOFENCING",
+    "EDGE-CAMERA LIMITS",
+    "DRAW A HAZARD ZONE",
+  ],
+  "aegis-urban-evacuation": [
+    "AEGIS / CITY DISPATCH",
+    "CITY DATA → CSR → WORKER",
+    "A* VS DIJKSTRA / SEARCH",
+    "ADMISSIBLE ROUTE HEURISTIC",
+    "MULTI-AGENT SOLVERS / LIMITS",
+    "CLOSE A STREET / REPLAN",
+  ],
+};
 export function ProjectPrint({
   project,
   index,
@@ -74,13 +141,13 @@ export function ProjectPrint({
   variant?: number;
 }) {
   const metric = project.metrics[variant % project.metrics.length];
-  const headings = [
+  const headings = projectHeadings[project.id] ?? [
     shortTitles[index],
-    "WHAT HAPPENS\nUNDER THE HOOD?",
-    "MEASURE IT.\nTHEN QUESTION IT.",
-    "WHY THIS\nAPPROACH?",
-    "KNOW THE\nBOUNDARIES.",
-    "CHANGE A GRID.\nTRY A ROUTE.",
+    "ARCHITECTURE & DATA FLOW",
+    "RESULTS & SOURCE EVIDENCE",
+    "DESIGN DECISIONS",
+    "LIMITATIONS",
+    "TRY THE INTERACTIVE DEMO",
   ];
   const notes = [
     project.tagline,
@@ -88,7 +155,9 @@ export function ProjectPrint({
     "",
     project.decisions[0].decision,
     project.limitations[0],
-    "Edit obstacles and destinations in the live experiment. Solve with A* and open-path Held–Karp.",
+    project.id === "aegis-urban-evacuation"
+      ? "Close roads, compare Dijkstra with A*, and inspect the emergency route."
+      : "Edit obstacles and destinations in the live experiment. Solve with A* and open-path Held–Karp.",
   ];
   return (
     <div className={`project-print print-${index} print-variant-${variant}`}>
@@ -96,18 +165,18 @@ export function ProjectPrint({
         AMRITESHKUMAR YADAV / {String(index + 1).padStart(2, "0")}
       </span>
       <h3>{headings[variant]}</h3>
-      <ProjectDrawing kind={index} />
+      <ProjectDrawing kind={index} variant={variant} />
       <div className="print-bottom">
         {variant === 2 ? (
           <>
             <strong>{metric.value}</strong>
             <span>{metric.label}</span>
-            <small>Source benchmark, not browser timing.</small>
+            <small>Source artifact linked in the project notebook.</small>
           </>
         ) : variant === 1 ? (
           <>
             <strong>{project.stack.slice(0, 3).join(" / ")}</strong>
-            <span>Architecture, trade-offs & working experiment</span>
+            <span>{project.built[0]}</span>
           </>
         ) : (
           <>
@@ -344,7 +413,6 @@ export function PaperWall({
                 <br />
                 USING COMPUTER VISION
               </h2>
-              <ProjectDrawing kind={6} />
               <p>{RESEARCH.title}</p>
               <p>{RESEARCH.authors}</p>
               <p>IEEE RMKMATE 2026 · {RESEARCH.recordId}</p>
@@ -356,21 +424,18 @@ export function PaperWall({
               </button>
             </article>
             <article className="loose-page cv-paper">
-              <h2>
-                THE SHORT
-                <br />
-                VERSION.
-              </h2>
+              <h2>RESUME</h2>
               <p>{SITE.name}</p>
               <p>{SITE.education}</p>
               <p>{SITE.roles}</p>
               <p>Open to: {SITE.openTo}</p>
               <a
                 href={getAssetUrl("resumes/Amriteshkumar_Yadav_.pdf")}
-                download
+                download="Amriteshkumar_Yadav_Resume.pdf"
+                aria-label="Download résumé"
                 data-testid="resume-btn"
               >
-                Download my résumé ↓
+                Download résumé ↓
               </a>
             </article>
             <article className="loose-page skills-paper">

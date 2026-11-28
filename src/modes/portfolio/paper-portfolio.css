@@ -913,6 +913,73 @@ html:has(.paper-portfolio) {
   max-height: 52%;
   flex: 1;
 }
+.project-drawing {
+  --art-accent: #c7795d;
+}
+.project-art--1 {
+  --art-accent: #85a18d;
+}
+.project-art--2 {
+  --art-accent: #d1a96b;
+}
+.project-art--3 {
+  --art-accent: #d28a69;
+}
+.project-art--4 {
+  --art-accent: #c9a55f;
+}
+.project-art--5 {
+  --art-accent: #8daf9b;
+}
+.project-art--6 {
+  --art-accent: #df896c;
+}
+.project-art--7 {
+  --art-accent: #91b6c1;
+}
+.project-drawing .art-text {
+  fill: currentColor;
+  stroke: none;
+  font: 9px/1 monospace;
+  letter-spacing: 0.045em;
+}
+.project-drawing .art-text-accent {
+  fill: var(--art-accent);
+}
+.project-drawing .art-line {
+  stroke: currentColor;
+}
+.project-drawing .art-soft {
+  stroke: currentColor;
+  opacity: 0.2;
+}
+.project-drawing .art-accent {
+  stroke: var(--art-accent);
+}
+.project-drawing .art-fill {
+  fill: currentColor;
+  stroke: none;
+  opacity: 0.52;
+}
+.project-drawing .art-accent-fill {
+  fill: var(--art-accent);
+  stroke: none;
+}
+.project-drawing .art-panel {
+  fill: currentColor;
+  fill-opacity: 0.035;
+  stroke: currentColor;
+  stroke-opacity: 0.36;
+}
+.project-drawing .art-panel-accent {
+  fill: var(--art-accent);
+  fill-opacity: 0.09;
+  stroke: var(--art-accent);
+  stroke-opacity: 0.88;
+}
+.project-drawing .art-dash {
+  stroke-dasharray: 4 6;
+}
 .print-bottom {
   font-size: 4.2cqw;
   line-height: 1.35;
@@ -1179,8 +1246,10 @@ html:has(.paper-portfolio) {
   font-size: 30px !important;
 }
 .project-dialog .folio-tags span {
-  border: none;
-  background: transparent;
+  border: 1px solid #17161240;
+  background: #eeece4;
+  color: #171612;
+  padding: 4px 7px;
 }
 .project-dialog .folio-tabs a {
   font-family: Amatic, sans-serif;

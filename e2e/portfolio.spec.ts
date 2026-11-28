@@ -9,22 +9,65 @@ test.describe("Portfolio Mode & Navigation", () => {
     await expect(page).toHaveTitle(/Amriteshkumar Yadav/i);
 
     await expect(page.locator("h1")).toHaveText("AMRITESHKUMAR YADAV");
+    const resumeNav = page.getByRole("link", { name: "Download résumé" });
+    await expect(resumeNav).toHaveAttribute(
+      "download",
+      "Amriteshkumar_Yadav_Resume.pdf",
+    );
     for (const id of ["about", "work", "links"]) {
       await expect(page.locator(`nav a[href="#${id}"]`)).toBeVisible();
     }
+    const reelToggle = page.locator(".reel-controls button").first();
+    if ((await reelToggle.getAttribute("aria-label")) === "Pause project reel")
+      await reelToggle.click();
+    const nextProject = page.getByRole("button", {
+      name: "Next project in reel",
+    });
+    for (let index = 0; index < 7; index++) await nextProject.click();
+    await expect(page.locator(".reel-title h2")).toContainText(
+      /WHEN ROADS\s+CLOSE/,
+    );
+    await expect(page.locator(".reel-slide .project-drawing")).toHaveClass(
+      /project-art--7/,
+    );
     await expect(page.locator('[data-testid^="category-"]')).toHaveCount(6);
-    await page.getByTestId("category-research").click();
-
-    // Verify verified resume download link
+    const researchCategory = page.getByTestId("category-research");
+    await researchCategory.hover();
+    await expect(
+      researchCategory.locator(".paper-sticker").first(),
+    ).toBeVisible();
+    await researchCategory.click();
+    const researchWall = page.getByTestId("wall-research");
+    await expect(researchWall).toContainText(/WORKPLACE SAFETY USING COMPUTER VISION/i);
+    await expect(researchWall.locator(".wall-print")).toHaveCount(0);
+    await expect(researchWall.locator(".project-drawing")).toHaveCount(1);
+    await expect(researchWall.locator(".research-banner")).toBeVisible();
     const resumeLink = page.locator('[data-testid="resume-btn"]');
     await expect(resumeLink).toBeVisible();
+    await expect(resumeLink).toHaveAttribute(
+      "download",
+      "Amriteshkumar_Yadav_Resume.pdf",
+    );
     const resumeHref = await resumeLink.getAttribute("href");
     expect(resumeHref).toContain("Amriteshkumar_Yadav_.pdf");
-
     await page.keyboard.press("Escape");
     const found = new Set<string>();
     for (const category of ["ai", "systems", "quant", "algorithms"]) {
       await page.getByTestId(`category-${category}`).click();
+      if (category === "algorithms") {
+        const wall = page.getByTestId("wall-algorithms");
+        await expect(wall.locator(".wall-print")).toHaveCount(6);
+        await expect(
+          wall.getByRole("button", {
+            name: /Open Real-Time Warehouse Routing Engine/,
+          }),
+        ).toHaveCount(3);
+        await expect(
+          wall.getByRole("button", {
+            name: /Open AEGIS Urban Evacuation/,
+          }),
+        ).toHaveCount(3);
+      }
       for (const id of await page
         .locator('[data-testid^="open-notebook-"]')
         .evaluateAll((nodes) =>
@@ -33,8 +76,46 @@ test.describe("Portfolio Mode & Navigation", () => {
         found.add(id);
       await page.keyboard.press("Escape");
     }
-    expect(found.size).toBe(7);
+    expect(found.size).toBe(8);
   });
+});
+
+test("all project notebooks show complete descriptions and source evidence", async ({
+  page,
+}) => {
+  await page.goto("./");
+  const projectIds = [
+    "neural-query-optimizer",
+    "llm-reliability-control-plane",
+    "fault-tolerant-ml-telemetry",
+    "tradeflow",
+    "moneyball",
+    "warehouse-routing-engine",
+    "workplace-safety-vision",
+    "aegis-urban-evacuation",
+  ];
+
+  for (const id of projectIds) {
+    await openNotebook(page, id);
+    const notebook = page.getByTestId("project-detail-modal");
+    await expect(notebook.locator(".folio-title")).toContainText(/\S/);
+    await expect(notebook.locator(".folio-sub")).toContainText(/\S/);
+    for (const heading of [
+      "01 / THE QUESTION",
+      "02 / MY CONTRIBUTION",
+      "03 / HOW THE PIECES FIT",
+      "04 / WHAT THIS DOESN'T PROVE",
+    ]) {
+      await expect(notebook.getByRole("heading", { name: heading })).toBeVisible();
+    }
+    await expect(notebook.locator(".folio-tags span").first()).toBeVisible();
+    await expect(
+      notebook.locator(".folio-metric a[href^='https://']").first(),
+    ).toHaveAttribute("href", /^https:\/\//);
+
+    await page.getByTestId("close-notebook-btn").click();
+    await page.keyboard.press("Escape");
+  }
 });
 
 test.describe("Interactive Project Demos", () => {
@@ -228,6 +309,63 @@ test.describe("Interactive Project Demos", () => {
     // Close modal
     await page.locator('[data-testid="close-notebook-btn"]').click();
     await expect(modal).not.toBeVisible();
+  });
+
+  test("Demo 8: AEGIS Emergency Routing (Road Closures & A* Comparison)", async ({
+    page,
+  }) => {
+    await openNotebook(page, "aegis-urban-evacuation");
+
+    await expect(page.getByTestId("aegis-map")).toBeVisible();
+    const closedRoad = page.getByTestId("aegis-road-h-0-0");
+    await closedRoad.focus();
+    await closedRoad.press("Enter");
+    await expect(closedRoad).toHaveAttribute("aria-pressed", "true");
+
+    await page.getByTestId("aegis-run-btn").click();
+    const stats = page.getByTestId("aegis-stats");
+    await expect(stats).toBeVisible();
+    await expect(page.getByTestId("aegis-search-explanation")).toContainText(
+      "same total cost",
+    );
+    await expect(page.getByTestId("aegis-result-astar")).toContainText(
+      "Intersections expanded",
+    );
+    await expect(page.getByTestId("aegis-result-dijkstra")).toContainText(
+      "Optimal travel cost",
+    );
+    const astarCost = (await page
+      .getByTestId("aegis-result-astar")
+      .innerText()).match(/Optimal travel cost: ([\d.]+)/)?.[1];
+    const dijkstraCost = (await page
+      .getByTestId("aegis-result-dijkstra")
+      .innerText()).match(/Optimal travel cost: ([\d.]+)/)?.[1];
+    expect(astarCost).toBeDefined();
+    expect(astarCost).toBe(dijkstraCost);
+    const astarExpanded = Number(
+      (await page.getByTestId("aegis-result-astar").innerText()).match(
+        /Intersections expanded: (\d+)/,
+      )?.[1],
+    );
+    const dijkstraExpanded = Number(
+      (await page.getByTestId("aegis-result-dijkstra").innerText()).match(
+        /Intersections expanded: (\d+)/,
+      )?.[1],
+    );
+    expect(astarExpanded).toBeLessThan(dijkstraExpanded);
+    await expect(page.getByTestId("aegis-trace-step")).toHaveAttribute(
+      "max",
+      /\d+/,
+    );
+
+    await page.getByTestId("aegis-algorithm-dijkstra").click();
+    await expect(
+      page.getByTestId("aegis-algorithm-dijkstra"),
+    ).toHaveAttribute("aria-pressed", "true");
+    await page.getByTestId("aegis-reset-btn").click();
+    await expect(stats).not.toBeVisible();
+    await expect(closedRoad).toHaveAttribute("aria-pressed", "false");
+    await page.getByTestId("close-notebook-btn").click();
   });
 
   test("Demo 7: Workplace Safety (Geofencing & Foot-Point Probing)", async ({

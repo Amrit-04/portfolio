@@ -67,9 +67,9 @@ export default function WorkplaceSafetyDemo() {
 
   useEffect(() => {
     const people: Person[] = [
-      { id: 0, t: 0, speed: 0.0035, yBase: 0.62, ppe: { hardhat: true, vest: true, mask: true }, lastAlert: 0, wasInside: false },
-      { id: 1, t: 2.1, speed: 0.0048, yBase: 0.5, ppe: { hardhat: false, vest: true, mask: false }, lastAlert: 0, wasInside: false },
-      { id: 2, t: 4.4, speed: 0.0029, yBase: 0.78, ppe: { hardhat: true, vest: false, mask: true }, lastAlert: 0, wasInside: false },
+      { id: 0, t: 0, speed: 0.0021, yBase: 0.62, ppe: { hardhat: true, vest: true, mask: true }, lastAlert: 0, wasInside: false },
+      { id: 1, t: 2.1, speed: 0.0029, yBase: 0.5, ppe: { hardhat: false, vest: true, mask: false }, lastAlert: 0, wasInside: false },
+      { id: 2, t: 4.4, speed: 0.0017, yBase: 0.78, ppe: { hardhat: true, vest: false, mask: true }, lastAlert: 0, wasInside: false },
     ];
 
     const canvas = canvasRef.current;
