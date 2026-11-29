@@ -285,29 +285,16 @@ html:has(.paper-portfolio) {
   top: 12.2%;
   width: 28.2%;
   height: 67.4%;
-  object-fit: fill;
+  object-fit: contain;
 }
 .about-hey {
   position: absolute;
-  left: 35.2%;
+  z-index: 1;
+  left: 37.5%;
   top: 44.4%;
-  font-size: 3.1cqw;
+  font-size: 2.8cqw;
   font-weight: 700;
   animation: paperNav 1.2s steps(1, end) infinite;
-}
-.about-role {
-  position: absolute;
-  left: 34.3%;
-  top: 66.4%;
-  font-size: 2.1cqw;
-  line-height: 1.05;
-}
-.about-role svg {
-  position: absolute;
-  width: 70%;
-  left: -75%;
-  top: 22%;
-  transform: rotate(50deg);
 }
 .about-name {
   position: absolute;

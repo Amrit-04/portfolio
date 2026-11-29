@@ -4,6 +4,7 @@ import { PROJECTS } from "../../data/projects";
 import { InkArrow, InkFilters, InkFrame } from "../../components/PaperArt";
 import { CATEGORIES, PaperDialog, PaperWall, ProjectPrint } from "./PaperWalls";
 import character from "../../assets/paper/character.webp";
+import aboutCharacter from "../../assets/paper/about-character.webp";
 import processArt from "../../assets/paper/process.webp";
 import playgroundBike from "../../assets/paper/playground-bike.png";
 import { getAssetUrl } from "../../lib/assets";
@@ -331,17 +332,11 @@ export default function PortfolioMode({
         >
           <img
             className="about-character"
-            src={character}
-            alt="Original illustrated programmer mascot, waving hello—not a portrait likeness."
+            src={aboutCharacter}
+            alt="Hand-drawn portrait of Amriteshkumar Yadav waving in a developer workspace."
           />
           <span className="about-hey" aria-hidden="true">
             — HEY.
-          </span>
-          <span className="about-role" aria-hidden="true">
-            SOFTWARE
-            <br />
-            ENGINEER
-            <InkArrow />
           </span>
           <div className="about-name">
             <span>MY NAME IS</span>
@@ -351,7 +346,7 @@ export default function PortfolioMode({
           <p className="about-first">
             AFTER STUDYING COMPUTER SCIENCE
             <br />
-            AND AI / ML AT SRM, I KEPT
+            AND AI / ML AT SRMIST, I KEPT
             <br />
             ASKING WHAT HAPPENS UNDER
             <br />
