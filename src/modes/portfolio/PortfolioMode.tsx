@@ -1,11 +1,8 @@
 import { useEffect, useRef, useState } from "react";
 import { SITE } from "../../data/site";
-import { PROJECTS } from "../../data/projects";
 import { InkArrow, InkFilters, InkFrame } from "../../components/PaperArt";
-import { CATEGORIES, PaperDialog, PaperWall, ProjectPrint } from "./PaperWalls";
-import character from "../../assets/paper/character.webp";
+import { CATEGORIES, PaperDialog, PaperWall } from "./PaperWalls";
 import aboutCharacter from "../../assets/paper/about-character.webp";
-import processArt from "../../assets/paper/process.webp";
 import playgroundBike from "../../assets/paper/playground-bike.png";
 import { getAssetUrl } from "../../lib/assets";
 import { sfx } from "../../lib/sound";
@@ -31,14 +28,8 @@ export default function PortfolioMode({
   const [wall, setWall] = useState<string | null>(wallFromHash);
   const [socials, setSocials] = useState(false);
   const [active, setActive] = useState("");
-  const [frame, setFrame] = useState(0);
-  const [playing, setPlaying] = useState(
-    () => !matchMedia("(prefers-reduced-motion: reduce)").matches,
-  );
-  const [muted, setMuted] = useState(sfx.muted);
   const [primed, setPrimed] = useState<string | null>(null);
   const [aside, setAside] = useState(-1);
-  const [screenError, setScreenError] = useState("");
   const [gate, setGate] = useState(() => {
     try {
       return (
@@ -54,13 +45,66 @@ export default function PortfolioMode({
     () => !matchMedia("(prefers-reduced-motion:reduce)").matches,
   );
   const root = useRef<HTMLDivElement>(null),
-    reel = useRef<HTMLDivElement>(null),
     about = useRef<HTMLElement>(null),
     gag = useRef<HTMLDivElement>(null);
   const tapTimer = useRef<ReturnType<typeof setTimeout> | undefined>(undefined);
   useEffect(() => {
     const timer = setTimeout(() => setSplash(false), 850);
     return () => clearTimeout(timer);
+  }, []);
+  useEffect(() => {
+    const node = root.current;
+    if (!node || !matchMedia("(hover: hover) and (pointer: fine)").matches)
+      return;
+
+    const samples: { x: number; y: number; time: number }[] = [];
+    let resetTimer: ReturnType<typeof setTimeout> | undefined;
+    const onPointerMove = (event: PointerEvent) => {
+      if (event.pointerType !== "mouse") return;
+      const time = performance.now();
+      samples.push({ x: event.clientX, y: event.clientY, time });
+      while (samples.length && time - samples[0].time > 500) samples.shift();
+      if (samples.length < 4) return;
+
+      let distance = 0;
+      let directionChanges = 0;
+      let lastXDirection = 0;
+      let lastYDirection = 0;
+      for (let index = 1; index < samples.length; index++) {
+        const dx = samples[index].x - samples[index - 1].x;
+        const dy = samples[index].y - samples[index - 1].y;
+        distance += Math.hypot(dx, dy);
+        const xDirection = dx > 4 ? 1 : dx < -4 ? -1 : 0;
+        const yDirection = dy > 4 ? 1 : dy < -4 ? -1 : 0;
+        if (xDirection && lastXDirection && xDirection !== lastXDirection)
+          directionChanges++;
+        if (yDirection && lastYDirection && yDirection !== lastYDirection)
+          directionChanges++;
+        if (xDirection) lastXDirection = xDirection;
+        if (yDirection) lastYDirection = yDirection;
+      }
+      const netDistance = Math.hypot(
+        samples[samples.length - 1].x - samples[0].x,
+        samples[samples.length - 1].y - samples[0].y,
+      );
+      if (distance < 260 || directionChanges < 3 || netDistance > distance * 0.65)
+        return;
+
+      node.classList.add("cursor-locate");
+      clearTimeout(resetTimer);
+      resetTimer = setTimeout(
+        () => node.classList.remove("cursor-locate"),
+        1800,
+      );
+      samples.length = 0;
+    };
+
+    document.addEventListener("pointermove", onPointerMove, { passive: true });
+    return () => {
+      clearTimeout(resetTimer);
+      node.classList.remove("cursor-locate");
+      document.removeEventListener("pointermove", onPointerMove);
+    };
   }, []);
   useEffect(() => {
     const change = () => setWall(wallFromHash());
@@ -119,22 +163,6 @@ export default function PortfolioMode({
       removeEventListener("resize", onScroll);
     };
   }, []);
-  useEffect(() => {
-    if (!playing || wall || gate) return;
-    let visible = true;
-    const observer = new IntersectionObserver(([entry]) => {
-      visible = entry.isIntersecting;
-    });
-    if (reel.current) observer.observe(reel.current);
-    const timer = setInterval(() => {
-      if (visible && !document.hidden)
-        setFrame((f) => (f + 1) % PROJECTS.length);
-    }, 4200);
-    return () => {
-      clearInterval(timer);
-      observer.disconnect();
-    };
-  }, [playing, wall, gate]);
   useEffect(() => {
     const cancel = (e: PointerEvent) => {
       if (!(e.target as Element).closest(".work-box")) {
@@ -247,84 +275,6 @@ export default function PortfolioMode({
       </nav>
       <main>
         <section
-          className="paper-section reel-section"
-          id="top"
-          aria-label="Selected engineering projects reel"
-        >
-          <InkFrame className="reel-frame" />
-          <div className="paper-reel" ref={reel}>
-            <div className="reel-slide" data-frame={frame}>
-              <div className="reel-title">
-                <span>AMRITESHKUMAR YADAV</span>
-                <h2>
-                  {
-                    [
-                      "SYSTEMS.\nLEARNED.",
-                      "MAKE FAILURE\nVISIBLE.",
-                      "KEEP EVENTS\nMOVING.",
-                      "EVERY ORDER.\nEVERY STATE.",
-                      "MEASURE\nUNCERTAINTY.",
-                      "FIND A\nBETTER WAY.",
-                      "AN EXTRA\nPAIR OF EYES.",
-                      "WHEN ROADS\nCLOSE.",
-                    ][frame]
-                  }
-                </h2>
-                <p>{PROJECTS[frame].title}</p>
-              </div>
-              <ProjectPrint project={PROJECTS[frame]} index={frame} />
-            </div>
-            <div className="reel-controls">
-              <button
-                aria-label={
-                  playing ? "Pause project reel" : "Play project reel"
-                }
-                onClick={() => setPlaying((v) => !v)}
-              >
-                {playing ? "Ⅱ" : "▷"}
-              </button>
-              <button
-                aria-label="Next project in reel"
-                onClick={() => setFrame((f) => (f + 1) % PROJECTS.length)}
-              >
-                →
-              </button>
-              <button
-                className="fullscreen-reel"
-                aria-label="View reel fullscreen"
-                onClick={() => {
-                  const result = reel.current?.requestFullscreen();
-                  result?.catch(() =>
-                    setScreenError(
-                      "Fullscreen is unavailable in this browser.",
-                    ),
-                  );
-                }}
-              >
-                ⛶
-              </button>
-            </div>
-          </div>
-          <button
-            className="reel-unmute"
-            aria-pressed={!muted}
-            onClick={() => {
-              sfx.setMuted(!muted);
-              setMuted(!muted);
-              if (muted) sfx.openProject();
-            }}
-          >
-            <span>{muted ? "UNMUTE" : "MUTE"}</span>
-            <InkArrow />
-          </button>
-          {screenError && (
-            <p className="reel-error" role="status">
-              {screenError}
-            </p>
-          )}
-        </section>
-        <div className="paper-seam" />
-        <section
           className="paper-section paper-about"
           id="about"
           ref={about}
@@ -333,7 +283,7 @@ export default function PortfolioMode({
           <img
             className="about-character"
             src={aboutCharacter}
-            alt="Hand-drawn portrait of Amriteshkumar Yadav waving in a developer workspace."
+            alt="Hand-drawn portrait of Amriteshkumar Yadav waving."
           />
           <span className="about-hey" aria-hidden="true">
             — HEY.
@@ -454,18 +404,41 @@ export default function PortfolioMode({
               <span>[</span>RESUME<span>]</span>
             </a>
           </div>
-          <figure className="process-print">
-            <img
-              src={processArt}
-              alt="Original ink illustration of a hand sketching a query tree and bicycle in a notebook."
-            />
+          <figure className="process-print" data-testid="process-art">
+            <svg
+              className="process-illustration"
+              viewBox="0 0 720 592"
+              role="img"
+              aria-labelledby="process-illustration-title"
+            >
+              <title id="process-illustration-title">
+                A hand-drawn sketch of a question, prototype, and feedback loop
+              </title>
+              <path
+                className="process-route"
+                d="M211 191c26-20 38-15 58 13m181 80c29 18 42 17 61-9"
+              />
+              <path className="process-arrow" d="m254 194 15 9-14 8m240 72 15-8-3 17" />
+              <g className="process-node">
+                <path d="M38 104q8-5 18-2h141q13 1 14 12l-1 135q-2 12-15 12H51q-13-2-13-14z" />
+                <text x="60" y="146">01 / QUESTION</text>
+                <path d="M69 173h91m-91 18h64m-64 18h79" />
+              </g>
+              <g className="process-node">
+                <path d="M269 242q6-7 18-6h140q13 2 14 13l-2 133q-1 13-14 13H283q-13-1-14-14z" />
+                <text x="292" y="284">02 / PROTOTYPE</text>
+                <path d="M301 312h91m-91 18h64m-64 18h79" />
+              </g>
+              <g className="process-node">
+                <path d="M510 103q8-4 18-2h142q13 1 14 13l-1 136q-2 11-15 11H524q-13-1-14-14z" />
+                <text x="531" y="146">03 / FEEDBACK</text>
+                <path d="M540 173h92m-92 18h66m-66 18h78" />
+              </g>
+            </svg>
           </figure>
-          <p className="process-credit">
-            ORIGINAL ART <span aria-hidden="true">✳</span> AI-ASSISTED
-            ILLUSTRATION
-          </p>
+          <p className="process-credit">ORIGINAL ART</p>
           <a
-            href="#top"
+            href="#about"
             className="paper-signature"
             data-testid="nav-home"
             aria-label="Back to the beginning"
@@ -495,16 +468,25 @@ export default function PortfolioMode({
               <span>THANK YOU!</span>
               <i aria-hidden="true">\ | /</i>
             </div>
-            <button
-              className="gag-character"
-              onClick={() => setAside((a) => (a + 1) % asides.length)}
-              aria-label="A small thought from the programmer"
+            <div
+              className={`gag-portrait-row ${aside % 2 === 0 ? "aside-left" : "aside-right"}`}
             >
-              <img src={character} alt="" />
-            </button>
-            <p className="gag-aside" aria-live="polite">
-              {aside >= 0 ? asides[aside] : ""}
-            </p>
+              {aside >= 0 && (
+                <p className="gag-aside" aria-live="polite">
+                  {asides[aside]}
+                </p>
+              )}
+              <button
+                className="gag-character"
+                onClick={() => setAside((a) => (a + 1) % asides.length)}
+                aria-label="Click the portrait to reveal a note from the programmer"
+              >
+                <img src={aboutCharacter} alt="" />
+                <span className="gag-click-cue" aria-hidden="true">
+                  CLICK ME <span>↙</span>
+                </span>
+              </button>
+            </div>
             <p className="gag-caption">ENGINEERING WITH A LITTLE CURIOSITY.</p>
           </div>
         </div>

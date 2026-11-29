@@ -12,9 +12,13 @@ test.describe("Portfolio Mode & Navigation", () => {
     const aboutCharacter = page.locator("img.about-character");
     await expect(aboutCharacter).toHaveAttribute(
       "alt",
-      "Hand-drawn portrait of Amriteshkumar Yadav waving in a developer workspace.",
+      "Hand-drawn portrait of Amriteshkumar Yadav waving.",
     );
     await expect(aboutCharacter).toBeVisible();
+    await expect(aboutCharacter).toHaveCSS(
+      "clip-path",
+      "inset(0px 0px 4%)",
+    );
     await expect(page.locator("p.about-first")).toContainText("SRMIST");
     await expect
       .poll(() =>
@@ -22,6 +26,12 @@ test.describe("Portfolio Mode & Navigation", () => {
       )
       .toBeGreaterThan(0);
     await expect(page.locator("span.about-hey")).toBeVisible();
+    await expect(page.locator("main > section").first()).toHaveAttribute(
+      "id",
+      "about",
+    );
+    await expect(page.locator("#top")).toHaveCount(0);
+    await expect(page.getByTestId("bike-teaser")).toHaveCount(0);
     const resumeNav = page.getByRole("link", { name: "Download résumé" });
     await expect(resumeNav).toHaveAttribute(
       "download",
@@ -30,19 +40,6 @@ test.describe("Portfolio Mode & Navigation", () => {
     for (const id of ["about", "work", "links"]) {
       await expect(page.locator(`nav a[href="#${id}"]`)).toBeVisible();
     }
-    const reelToggle = page.locator(".reel-controls button").first();
-    if ((await reelToggle.getAttribute("aria-label")) === "Pause project reel")
-      await reelToggle.click();
-    const nextProject = page.getByRole("button", {
-      name: "Next project in reel",
-    });
-    for (let index = 0; index < 7; index++) await nextProject.click();
-    await expect(page.locator(".reel-title h2")).toContainText(
-      /WHEN ROADS\s+CLOSE/,
-    );
-    await expect(page.locator(".reel-slide .project-drawing")).toHaveClass(
-      /project-art--7/,
-    );
     await expect(page.locator('[data-testid^="category-"]')).toHaveCount(6);
     const researchCategory = page.getByTestId("category-research");
     await researchCategory.hover();
@@ -91,6 +88,21 @@ test.describe("Portfolio Mode & Navigation", () => {
     }
     expect(found.size).toBe(8);
   });
+});
+
+test("the About copy correction waits about four seconds", async ({ page }) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  await page.evaluate(() => window.scrollTo(0, 240));
+  await expect(page.locator("#about")).toHaveClass(/correction-shown/);
+  const delays = await page.locator("#about").evaluate((section) => ({
+    strike: getComputedStyle(section.querySelector(".mistake-word i")!)
+      .transitionDelay,
+    corrected: getComputedStyle(section.querySelector(".correct-word")!)
+      .transitionDelay,
+  }));
+  expect(Number.parseFloat(delays.strike)).toBeGreaterThanOrEqual(4);
+  expect(Number.parseFloat(delays.corrected)).toBeGreaterThanOrEqual(4);
 });
 
 test("all project notebooks show complete descriptions and source evidence", async ({

@@ -113,15 +113,12 @@ test("base-path assets, reduced motion and no-JavaScript contact remain usable",
       () => getComputedStyle(document.documentElement).scrollBehavior,
     ),
   ).toBe("auto");
-  await expect(
-    page.getByRole("button", { name: "Play project reel" }),
-  ).toBeAttached();
-  const frame = await page.locator(".reel-slide").getAttribute("data-frame");
-  await page.waitForTimeout(4400);
-  await expect(page.locator(".reel-slide")).toHaveAttribute(
-    "data-frame",
-    frame!,
+  await expect(page.locator("main > section").first()).toHaveAttribute(
+    "id",
+    "about",
   );
+  await expect(page.locator("#top")).toHaveCount(0);
+  await expect(page.locator(".bike-teaser")).toHaveCount(0);
   await page.getByTestId("category-research").click();
   const href = await page.getByTestId("resume-btn").getAttribute("href");
   const response = await page.request.get(href!);
@@ -139,18 +136,11 @@ test("base-path assets, reduced motion and no-JavaScript contact remain usable",
   await context.close();
 });
 
-test("reel controls, scrollspy, sign-off and bounded phone wall panning", async ({
+test("About landing, scrollspy, sign-off and bounded phone wall panning", async ({
   page,
 }) => {
   await page.goto("./");
-  await page.getByRole("button", { name: "Next project in reel" }).focus();
-  await page.keyboard.press("Enter");
-  await expect(page.locator(".reel-slide")).toHaveAttribute("data-frame", "1");
-  await page.getByRole("button", { name: "Play project reel" }).click();
-  await expect(
-    page.getByRole("button", { name: "Pause project reel" }),
-  ).toBeVisible();
-  await page.getByRole("button", { name: "Pause project reel" }).click();
+  await expect(page.locator(".bike-teaser")).toHaveCount(0);
   for (const id of ["about", "work", "links"]) {
     await page.locator(`nav a[href="#${id}"]`).click();
     await expect(page.locator(`nav a[href="#${id}"]`)).toHaveAttribute(
@@ -158,16 +148,25 @@ test("reel controls, scrollspy, sign-off and bounded phone wall panning", async 
       "location",
     );
   }
-  await page
-    .getByRole("button", { name: "A small thought from the programmer" })
-    .click();
+  await expect(page.getByTestId("process-art")).toBeVisible();
+  await expect(page.locator(".process-credit")).toHaveText("ORIGINAL ART");
+  await expect(page.locator(".process-illustration")).toBeVisible();
+  const portrait = page.getByRole("button", {
+    name: "Click the portrait to reveal a note from the programmer",
+  });
+  await expect(portrait.locator("img")).toHaveAttribute(
+    "src",
+    /about-character.*webp/,
+  );
+  await expect(portrait.locator(".gag-click-cue")).toContainText("CLICK ME");
+  await portrait.click();
   await expect(page.locator(".gag-aside")).toHaveText(
     "A good question is usually the beginning.",
   );
-  await page
-    .getByRole("button", { name: "A small thought from the programmer" })
-    .click();
+  await expect(page.locator(".gag-portrait-row")).toHaveClass(/aside-left/);
+  await portrait.click();
   await expect(page.locator(".gag-aside")).toContainText("physics");
+  await expect(page.locator(".gag-portrait-row")).toHaveClass(/aside-right/);
   await page.getByTestId("category-ai").click();
   const scroller = page.locator(".paper-wall-scroll");
   if (page.viewportSize()!.width < 600) {
@@ -185,6 +184,63 @@ test("reel controls, scrollspy, sign-off and bounded phone wall panning", async 
       () => document.documentElement.scrollWidth - innerWidth,
     ),
   ).toBe(0);
+});
+
+test("the sign-off reveals from its top as scrolling starts at AY", async ({
+  page,
+}) => {
+  await page.emulateMedia({ reducedMotion: "no-preference" });
+  await page.goto("./");
+  if (page.viewportSize()!.width < 600) {
+    await page.getByRole("button", { name: "I DON'T CARE" }).click();
+  }
+  await page.getByTestId("nav-home").click();
+  await page.evaluate(() => {
+    const gag = document.querySelector(".paper-gag")!;
+    const gagTop = window.scrollY + gag.getBoundingClientRect().top;
+    window.scrollTo(0, gagTop - window.innerHeight * 0.55);
+  });
+  await expect
+    .poll(() =>
+      page
+        .locator(".paper-gag")
+        .evaluate((el) =>
+          Number.parseFloat(getComputedStyle(el).getPropertyValue("--gag-p")),
+        ),
+    )
+    .toBeGreaterThan(0.3);
+  const clipPath = await page
+    .locator(".gag-sheet")
+    .evaluate((el) => getComputedStyle(el).clipPath);
+  expect(clipPath).toMatch(/^inset\(0px 0px/);
+});
+
+test("fast repeated pointer movement temporarily enlarges the cursor", async ({
+  page,
+}) => {
+  test.skip(
+    page.viewportSize()!.width < 600,
+    "Cursor enlargement is only available to fine-pointer layouts.",
+  );
+  await page.goto("./");
+  const portfolio = page.locator(".paper-portfolio");
+  const normalCursor = await portfolio.evaluate(
+    (el) => getComputedStyle(el).cursor,
+  );
+  const start = { x: 100, y: 170 };
+  await page.mouse.move(start.x, start.y);
+  for (const x of [300, 100, 300, 100]) await page.mouse.move(x, start.y);
+  const locateState = await portfolio.evaluate((el) => ({
+    className: el.className,
+    cursor: getComputedStyle(el).cursor,
+  }));
+  expect(locateState.className).toContain("cursor-locate");
+  expect(locateState.cursor).not.toBe(normalCursor);
+  await expect
+    .poll(() => portfolio.evaluate((el) => getComputedStyle(el).cursor), {
+      timeout: 4500,
+    })
+    .toBe(normalCursor);
 });
 
 test("normal-motion mobile gate and touch preview cancel/open sequence", async ({
