@@ -15,7 +15,7 @@ This portfolio combines two complementary frontend experiences built with **Reac
 2. **Ride Mode (Inspired by Free Rider HD):**  
    A playable, side-scrolling 2D bicycle game powered by custom **Verlet integration physics**, continuous line-segment terrain collision, landmark scenery, ramps, jumps, and in-game checkpoints that open interactive project notebooks.
 
-All seven flagship systems feature **interactive, client-side browser sandboxes** running directly in WebAssembly/JavaScript with zero backend server dependencies.
+All eight flagship projects feature **interactive, client-side browser demos** with no backend dependency. The AEGIS showcase is a simplified grid-routing sandbox; it does not load the project's city datasets or run its Web Worker.
 
 ---
 
@@ -29,15 +29,16 @@ All seven flagship systems feature **interactive, client-side browser sandboxes*
 | **04** | **Tradeflow OMS & Pre-Trade Risk Engine** | Go, Redis Lua, FIX 4.2, Kafka, PostgreSQL Outbox | 113 ns/op OMS state transitions, 311 ns/op risk checks, 14.38 ms median E2E latency (17.99 ms p99), 1,000 rapid property tests, zero event loss across 2,057 FIX orders. | **Client-Side Go OMS Port**: Interactive FIX 4.2 order state machine (PendingNew → New → PartiallyFilled → Filled) with 7 pre-trade integer basis-point risk checks, fill quantity guards, and transactional outbox event ledger. |
 | **05** | **Moneyball Quantitative Research Platform** | Python, PyTorch CUDA, HMM, Qiskit QAOA, CVXPY | 24-asset universe over 1,260 days, purged walk-forward CV (Rank IC 0.0359, ICIR 1.521), 3-state HMM (max DD 13.58% → 8.59%, Sharpe 2.02), CUDA Monte Carlo 1M paths in 29.26 ms (42.9x vs NumPy), 14-qubit QAOA (95.49% approx ratio). | **Seeded Merton Jump-Diffusion Monte Carlo**: Client-side compound Poisson jump simulation ($N \sim \text{Poisson}(\lambda \Delta t)$ via Knuth RNG), 95%/99% VaR, and 99% CVaR tail metrics, clearly compared against the native CUDA 29.26 ms benchmark. |
 | **06** | **Warehouse Spatial Routing Engine** | C++17, pybind11, FastAPI, Redis, Docker | C++17 A* (0.50 ms, 31x speedup), Held-Karp / 2-opt TSP (1.30 ms, 56.5x speedup), Redis O(1) invalidation (-43.8% p50 latency, 144 RPS). | **Open-Path Warehouse Router**: Fixed dock start → optimal pick permutation → checkout goal. Pairs obstacle-aware A* with exact Held-Karp DP (≤10 stops) or 2-opt (>10 stops) with dynamic obstacle toggling and unreachable route detection. |
-| **07** | **Edge Workplace Safety Computer Vision** | Python, Ultralytics YOLOv11, OpenCV, ByteTrack | Published in *IEEE RMKMATE 2026* (IEEE Xplore: 11518869). Dual-model cascade (`best.pt` PPE detector + `yolo11n.pt` person tracker), polygon geofencing, temporal centroid tracking. | **Spatial Geofencing Sandbox**: Normalized polygon projection, worker foot-point ground contact probing, and 2.0s alert cooldown logic simulation. |
+| **07** | **[AEGIS Urban Evacuation & Emergency Logistics Optimizer](https://github.com/Amrit-04/AEGIS)** | TypeScript, Preact, Web Workers, CSR graph, A*, Dijkstra, Canvas 2D | Seattle First Hill and Mumbai Fort city presets plus seeded procedural maps; typed-array CSR road graphs and worker-based routing engine. | **Emergency Route Sandbox**: Compares A* and Dijkstra on a small road grid with traffic costs, selectable destinations, and interactive road closures. |
+| **08** | **Edge Workplace Safety Computer Vision** | Python, Ultralytics YOLOv11, OpenCV, ByteTrack | Published in *IEEE RMKMATE 2026* (IEEE Xplore: 11518869). Dual-model cascade (`best.pt` PPE detector + `yolo11n.pt` person tracker), polygon geofencing, temporal centroid tracking. | **Spatial Geofencing Sandbox**: Normalized polygon projection, worker foot-point ground contact probing, and 2.0s alert cooldown logic simulation. |
 
 ---
 
 ## 📸 Visual Archive & AI Review Gallery
 
-A complete visual archive of every page section, all 7 interactive demo sandboxes in active/solved states, and cross-device viewports is cataloged in the [`screenshots/`](./screenshots/README.md) directory for AI agents and technical reviewers:
+A visual archive of page sections, seven demo sandboxes captured in active/solved states, and cross-device viewports is cataloged in the [`screenshots/`](./screenshots/README.md) directory. AEGIS was added after those captures and is not pictured in the archive:
 - **Exhibition Wall & Sections:** [`screenshots/01_portfolio_hero_desktop.png`](./screenshots/01_portfolio_hero_desktop.png) through [`06_portfolio_contact_desktop.png`](./screenshots/06_portfolio_contact_desktop.png)
-- **All 7 Interactive Demo Modals:** [`screenshots/01_demo_neural_query_optimizer.png`](./screenshots/01_demo_neural_query_optimizer.png) through [`07_demo_workplace_safety.png`](./screenshots/07_demo_workplace_safety.png)
+- **Archived Interactive Demo Modals:** [`screenshots/01_demo_neural_query_optimizer.png`](./screenshots/01_demo_neural_query_optimizer.png) through [`07_demo_workplace_safety.png`](./screenshots/07_demo_workplace_safety.png)
 - **Ride Mode (2D Physics Bike):** Desktop in-motion ([`08_ride_mode_desktop.png`](./screenshots/08_ride_mode_desktop.png)), pause overlay ([`09_ride_mode_paused_desktop.png`](./screenshots/09_ride_mode_paused_desktop.png)), and mobile touch controls ([`12_ride_mode_mobile_touch_controls.png`](./screenshots/12_ride_mode_mobile_touch_controls.png))
 - **Cross-Device Viewports:** Laptop 1366×768 ([`10_portfolio_laptop_1366x768.png`](./screenshots/10_portfolio_laptop_1366x768.png)) and Mobile 390×844 ([`11_portfolio_mobile_390x844.png`](./screenshots/11_portfolio_mobile_390x844.png))
 

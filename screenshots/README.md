@@ -6,7 +6,7 @@
 > **Design References:** [Tiago Fragoso](https://tiagofragoso.com/) (Handcrafted editorial exhibition) & [Free Rider HD](https://www.freeriderhd.com/) (Playable 2D bicycle physics world)  
 > **Stack:** React 19, TypeScript, Tailwind CSS v4, Framer Motion, Lenis, Verlet Physics Engine, ONNX Runtime Web  
 
-This folder contains high-resolution browser captures across **Desktop (1440×900)**, **Laptop (1366×768)**, and **Mobile (390×844)** viewports, documenting every page section, all 7 interactive in-browser demo sandboxes, and the 2D physics game.
+This folder contains high-resolution browser captures across **Desktop (1440×900)**, **Laptop (1366×768)**, and **Mobile (390×844)** viewports, documenting the sections, seven demo sandboxes captured at the time, and the 2D physics game. AEGIS was added after these captures and is documented in the root README, but is not pictured here.
 
 ---
 
