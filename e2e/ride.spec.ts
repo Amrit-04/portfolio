@@ -14,6 +14,11 @@ type GameTrack = {
       direction: number;
       constructor: { bikeName?: string };
     };
+    initialBike: {
+      hitbox: {
+        pos: { x: number; y: number };
+      };
+    };
     snapshots: unknown[];
     dead: boolean;
     hitCheckpoint(checkpoint: { id: number }): void;
@@ -25,6 +30,7 @@ type GameTrack = {
 
 type DebugWindow = Window & {
   __game?: { track: GameTrack | null };
+  __restartBikePosition?: { x: number; y: number };
 };
 
 const startGame = async (page: Page) => {
@@ -58,7 +64,12 @@ test("legacy ride URL and Playground launch open Canyon Run", async ({ page }) =
 
 test("restart map returns the bike to the start", async ({ page }) => {
   await startGame(page);
-  const start = await bikePosition(page);
+  const start = await page.evaluate(() => {
+    const track = (window as DebugWindow).__game?.track;
+    if (!track) throw new Error("OpenRider has not started.");
+    const { x, y } = track.playerRunner.initialBike.hitbox.pos;
+    return { x, y };
+  });
 
   await page.keyboard.down("w");
   await expect
@@ -66,11 +77,29 @@ test("restart map returns the bike to the start", async ({ page }) => {
     .toBeGreaterThan(0);
   await page.keyboard.up("w");
 
+  await page.evaluate(() => {
+    const button = document.getElementById("restartMap");
+    if (!button) throw new Error("Restart map button is missing.");
+    button.addEventListener(
+      "click",
+      () => {
+        const track = (window as DebugWindow).__game?.track;
+        if (!track) throw new Error("OpenRider has not started.");
+        const { x, y } = track.playerRunner.instance.hitbox.pos;
+        (window as DebugWindow).__restartBikePosition = { x, y };
+      },
+      { once: true },
+    );
+  });
   await page.locator("#restartMap").click();
   await expect
     .poll(async () => Number(await page.locator("#hudTime").textContent()))
     .toBeLessThan(0.5);
-  const restarted = await bikePosition(page);
+  const restarted = await page.evaluate(() => {
+    const position = (window as DebugWindow).__restartBikePosition;
+    if (!position) throw new Error("Restart position was not captured.");
+    return position;
+  });
   expect(Math.hypot(restarted.x - start.x, restarted.y - start.y)).toBeLessThan(
     1,
   );
