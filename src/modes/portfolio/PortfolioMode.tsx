@@ -140,14 +140,6 @@ export default function PortfolioMode({
       )
         current = "";
       setActive(current);
-      const section = about.current;
-      if (section) {
-        const r = section.getBoundingClientRect();
-        section.classList.toggle(
-          "correction-shown",
-          r.top + r.height * 0.7 < innerHeight * 0.9,
-        );
-      }
       if (gag.current) {
         const r = gag.current.getBoundingClientRect();
         const p = Math.min(
@@ -166,7 +158,22 @@ export default function PortfolioMode({
     addEventListener("scroll", onScroll, { passive: true });
     addEventListener("resize", onScroll);
     update();
+    let correctionTimer: number | undefined;
+    const scheduleCorrection = () => {
+      correctionTimer = window.setTimeout(() => {
+        about.current?.classList.add("correction-shown");
+      }, 3000);
+    };
+    if (document.readyState === "complete") {
+      scheduleCorrection();
+    } else {
+      window.addEventListener("load", scheduleCorrection, { once: true });
+    }
     return () => {
+      if (correctionTimer !== undefined) {
+        window.clearTimeout(correctionTimer);
+      }
+      window.removeEventListener("load", scheduleCorrection);
       removeEventListener("scroll", onScroll);
       removeEventListener("resize", onScroll);
     };

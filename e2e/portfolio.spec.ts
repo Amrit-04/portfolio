@@ -146,19 +146,37 @@ test.describe("Portfolio Mode & Navigation", () => {
   });
 });
 
-test("the About copy correction waits about four seconds", async ({ page }) => {
+test("the About correction starts three seconds after load and reveals in order", async ({
+  page,
+}) => {
   await page.emulateMedia({ reducedMotion: "no-preference" });
   await page.goto("./");
-  await page.evaluate(() => window.scrollTo(0, 240));
-  await expect(page.locator("#about")).toHaveClass(/correction-shown/);
-  const delays = await page.locator("#about").evaluate((section) => ({
-    strike: getComputedStyle(section.querySelector(".mistake-word i")!)
-      .transitionDelay,
-    corrected: getComputedStyle(section.querySelector(".correct-word")!)
-      .transitionDelay,
-  }));
-  expect(Number.parseFloat(delays.strike)).toBeGreaterThanOrEqual(4);
-  expect(Number.parseFloat(delays.corrected)).toBeGreaterThanOrEqual(4);
+  const about = page.locator("#about");
+  await expect(about).not.toHaveClass(/correction-shown/);
+  await page.waitForTimeout(2500);
+  await expect(about).not.toHaveClass(/correction-shown/);
+  await page.waitForTimeout(700);
+  await expect(about).toHaveClass(/correction-shown/);
+  const timing = await page.locator("#about").evaluate((section) => {
+    const strike = getComputedStyle(section.querySelector(".mistake-word i")!);
+    const corrected = getComputedStyle(section.querySelector(".correct-word")!);
+    const note = getComputedStyle(section.querySelector(".about-torn")!);
+    return {
+      strikeDelay: Number.parseFloat(strike.transitionDelay),
+      strikeDuration: Number.parseFloat(strike.transitionDuration),
+      correctedDelay: Number.parseFloat(corrected.transitionDelay),
+      correctedDuration: Number.parseFloat(corrected.transitionDuration),
+      noteDelay: Number.parseFloat(note.transitionDelay),
+    };
+  });
+  expect(timing.strikeDelay).toBeCloseTo(0);
+  expect(timing.strikeDuration).toBeCloseTo(1);
+  expect(timing.correctedDelay).toBeGreaterThanOrEqual(
+    timing.strikeDelay + timing.strikeDuration,
+  );
+  expect(timing.noteDelay).toBeGreaterThanOrEqual(
+    timing.correctedDelay + timing.correctedDuration - 0.001,
+  );
 });
 
 test("all project notebooks show complete descriptions and source evidence", async ({
