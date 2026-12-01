@@ -32,6 +32,7 @@ import aegisOverview from "../../assets/paper/project-prints/aegis-overview.webp
 import aegisUnderTheHood from "../../assets/paper/project-prints/aegis-under-the-hood.webp";
 import aegisBenchmarks from "../../assets/paper/project-prints/aegis-benchmarks.webp";
 import workplaceSafetyResearch from "../../assets/paper/project-prints/workplace-safety-research-landscape.webp";
+import playgroundBike from "../../assets/paper/playground-bike.png";
 
 export const CATEGORIES = [
   {
@@ -535,17 +536,9 @@ export function PaperWall({
                 <br />
                 LONG WAY.
               </h2>
-              <svg
-                viewBox="0 0 400 240"
-                aria-hidden="true"
-                fill="none"
-                stroke="currentColor"
-                strokeWidth="3"
-              >
-                <circle cx="95" cy="159" r="56" />
-                <circle cx="303" cy="159" r="56" />
-                <path d="m95 159 64-103 60 104H95l-14-91m79-13h102l41 103M219 160l43-104 26-8M144 51h40M42 227q159-29 317-3" />
-              </svg>
+              <span className="ride-paper-art" aria-hidden="true">
+                <img src={playgroundBike} alt="" />
+              </span>
               <p>
                 A physical bicycle, a trail through the projects, and an editor
                 to build your own detour.

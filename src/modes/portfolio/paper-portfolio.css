@@ -1089,9 +1089,25 @@ html:has(.paper-portfolio) {
   width: 59%;
   transform: rotate(-3deg);
 }
-.ride-paper svg {
+.ride-paper svg,
+.ride-paper .ride-paper-art {
+  display: block;
   width: 100%;
   height: auto;
+}
+.ride-paper .ride-paper-art {
+  aspect-ratio: 16 / 11;
+  overflow: hidden;
+}
+.ride-paper .ride-paper-art img {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: contain;
+  transform: scale(1.35);
+  transform-origin: 50% 46%;
+  mix-blend-mode: multiply;
+  filter: contrast(1.06) brightness(1.04);
 }
 .homelab-paper {
   right: 0;
