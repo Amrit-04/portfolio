@@ -499,7 +499,7 @@ export function PaperWall({
               <p>{SITE.roles}</p>
               <p>Open to: {SITE.openTo}</p>
               <a
-                href={getAssetUrl("resumes/Amriteshkumar_Yadav_.pdf")}
+                href={getAssetUrl("resumes/Amriteshkumar_Yadav_Resume.pdf")}
                 download="Amriteshkumar_Yadav_Resume.pdf"
                 aria-label="Download résumé"
                 data-testid="resume-btn"

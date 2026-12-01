@@ -90,7 +90,7 @@ export const Contact: React.FC<{ onEnterTrack: () => void }> = ({ onEnterTrack }
           <Linkedin className="w-4 h-4" /> LinkedIn
         </a>
         <a
-          href={getAssetUrl('resumes/Amriteshkumar_Yadav_.pdf')}
+          href={getAssetUrl('resumes/Amriteshkumar_Yadav_Resume.pdf')}
           download="Amriteshkumar_Yadav_Resume.pdf"
           className="btn-outline text-xs flex items-center gap-2 cursor-pointer"
           title="Download verified resume"

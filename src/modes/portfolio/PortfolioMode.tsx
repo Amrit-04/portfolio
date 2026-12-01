@@ -405,7 +405,7 @@ export default function PortfolioMode({
             </button>
             <a
               className="bracket-link"
-              href={getAssetUrl("resumes/Amriteshkumar_Yadav_.pdf")}
+              href={getAssetUrl("resumes/Amriteshkumar_Yadav_Resume.pdf")}
               download="Amriteshkumar_Yadav_Resume.pdf"
               aria-label="Download résumé"
             >

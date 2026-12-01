@@ -100,7 +100,7 @@ export const Hero: React.FC<{ onEnterTrack: () => void; scrollTo: (href: string)
             <span>Enter the 2D Track</span>
           </button>
           <a
-            href={getAssetUrl('resumes/Amriteshkumar_Yadav_.pdf')}
+            href={getAssetUrl('resumes/Amriteshkumar_Yadav_Resume.pdf')}
             download="Amriteshkumar_Yadav_Resume.pdf"
             className="btn-outline flex items-center gap-2"
             onClick={() => sfx.click()}

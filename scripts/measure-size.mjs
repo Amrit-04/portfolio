@@ -20,7 +20,7 @@ if (root.includes("media") || root.includes("audio"))
 for (const path of [
   "dist/404.html",
   "dist/models/best_real.onnx",
-  "dist/resumes/Amriteshkumar_Yadav_.pdf",
+  "dist/resumes/Amriteshkumar_Yadav_Resume.pdf",
 ])
   if (!(await stat(path)).size) throw new Error(`Missing asset ${path}`);
 console.log(

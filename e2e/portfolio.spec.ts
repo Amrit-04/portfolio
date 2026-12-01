@@ -70,7 +70,7 @@ test.describe("Portfolio Mode & Navigation", () => {
       "Amriteshkumar_Yadav_Resume.pdf",
     );
     const resumeHref = await resumeLink.getAttribute("href");
-    expect(resumeHref).toContain("Amriteshkumar_Yadav_.pdf");
+    expect(resumeHref).toContain("Amriteshkumar_Yadav_Resume.pdf");
     await page.keyboard.press("Escape");
     const found = new Set<string>();
     const artworkByCategory = [

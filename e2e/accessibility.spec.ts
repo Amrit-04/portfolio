@@ -129,7 +129,7 @@ test("base-path assets, reduced motion and no-JavaScript contact remain usable",
   await expect(fallback.locator('noscript a[href^="mailto:"]')).toBeVisible();
   await expect(fallback.locator('noscript a[href$=".pdf"]')).toHaveAttribute(
     "href",
-    "/portfolio/resumes/Amriteshkumar_Yadav_.pdf",
+    "/portfolio/resumes/Amriteshkumar_Yadav_Resume.pdf",
   );
   await context.close();
 });
