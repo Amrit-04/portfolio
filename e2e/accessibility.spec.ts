@@ -54,12 +54,10 @@ test("nested notebook trap, Escape, focus return, research and canonical contact
   );
   await page.keyboard.press("Escape");
   await page.getByRole("button", { name: /SOCIALS/ }).click();
-  const email = page.locator(".contact-email");
-  await expect(email).toHaveAttribute(
-    "href",
-    "mailto:amriteshyadav2004@gmail.com",
-  );
-  await expect(email).toContainText("amriteshyadav2004@gmail.com");
+  await expect(page.locator(".contact-email")).toHaveCount(0);
+  await expect(
+    page.getByRole("link", { name: "[ INSTAGRAM ↗ ]" }),
+  ).toHaveAttribute("href", "https://www.instagram.com/amritesh._.21/");
   expect(
     await page.evaluate(
       () => document.documentElement.scrollWidth - innerWidth,
@@ -149,7 +147,9 @@ test("About landing, scrollspy, sign-off and bounded phone wall panning", async 
     );
   }
   await expect(page.getByTestId("process-art")).toBeVisible();
-  await expect(page.locator(".process-credit")).toHaveText("ORIGINAL ART");
+  await expect(page.locator(".process-credit")).toHaveText(
+    "ORIGINAL ART · AI-ASSISTED",
+  );
   await expect(page.locator(".process-illustration")).toBeVisible();
   const portrait = page.getByRole("button", {
     name: "Click the portrait to reveal a note from the programmer",
@@ -167,6 +167,14 @@ test("About landing, scrollspy, sign-off and bounded phone wall panning", async 
   await portrait.click();
   await expect(page.locator(".gag-aside")).toContainText("physics");
   await expect(page.locator(".gag-portrait-row")).toHaveClass(/aside-right/);
+  for (let index = 0; index < 3; index++) await portrait.click();
+  await expect(page.locator(".gag-aside")).toHaveText(
+    "The bug waited until the demo to introduce itself.",
+  );
+  for (let index = 0; index < 4; index++) await portrait.click();
+  await expect(page.locator(".gag-aside")).toHaveText(
+    "Neural networks are great at parties: they know how to make connections.",
+  );
   await page.getByTestId("category-ai").click();
   const scroller = page.locator(".paper-wall-scroll");
   if (page.viewportSize()!.width < 600) {

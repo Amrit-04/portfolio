@@ -4,8 +4,15 @@ import type { Page } from "@playwright/test";
 type GameTrack = {
   time: number;
   playerRunner: {
-    instance: { hitbox: { pos: { x: number; y: number } } };
+    instance: {
+      hitbox: {
+        pos: { x: number; y: number };
+        velocity: { x: number; y: number };
+        drive(tangent: { x: number; y: number }): void;
+      };
+    };
     snapshots: unknown[];
+    dead: boolean;
     hitCheckpoint(checkpoint: { id: number }): void;
     mustSave: boolean;
     save(): void;
@@ -65,6 +72,25 @@ test("restart map returns the bike to the start", async ({ page }) => {
     1,
   );
   await expect(page.locator("#previousCheckpoint")).toBeDisabled();
+});
+
+test("a high-speed landing is safe while a vertical-wall impact still crashes", async ({
+  page,
+}) => {
+  await startGame(page);
+  const result = await page.evaluate(() => {
+    const runner = (window as DebugWindow).__game?.track?.playerRunner;
+    if (!runner) throw new Error("OpenRider has not started.");
+
+    const hitbox = runner.instance.hitbox;
+    hitbox.velocity.y = 1000;
+    hitbox.drive({ x: 1, y: 0 });
+    const survivesLanding = !runner.dead;
+    hitbox.drive({ x: 0, y: 1 });
+    return { survivesLanding, crashesOnWall: runner.dead };
+  });
+
+  expect(result).toEqual({ survivesLanding: true, crashesOnWall: true });
 });
 
 test("previous checkpoint rolls back one checkpoint and Shift+R restarts", async ({

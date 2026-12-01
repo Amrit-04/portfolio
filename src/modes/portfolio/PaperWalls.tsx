@@ -7,6 +7,31 @@ import {
   ProjectDrawing,
   paperStyle,
 } from "../../components/PaperArt";
+import neuralQueryOverview from "../../assets/paper/project-prints/neural-query-overview.webp";
+import neuralQueryUnderTheHood from "../../assets/paper/project-prints/neural-query-under-the-hood.webp";
+import neuralQueryBenchmarks from "../../assets/paper/project-prints/neural-query-benchmarks.webp";
+import llmReliabilityOverview from "../../assets/paper/project-prints/llm-reliability-overview.webp";
+import llmReliabilityUnderTheHood from "../../assets/paper/project-prints/llm-reliability-under-the-hood.webp";
+import llmReliabilityBenchmarks from "../../assets/paper/project-prints/llm-reliability-benchmarks.webp";
+import telemetryOverview from "../../assets/paper/project-prints/telemetry-overview.webp";
+import telemetryUnderTheHood from "../../assets/paper/project-prints/telemetry-under-the-hood.webp";
+import telemetryBenchmarks from "../../assets/paper/project-prints/telemetry-benchmarks.webp";
+import tradeflowOverview from "../../assets/paper/project-prints/tradeflow-overview.webp";
+import tradeflowUnderTheHood from "../../assets/paper/project-prints/tradeflow-under-the-hood.webp";
+import tradeflowBenchmarks from "../../assets/paper/project-prints/tradeflow-benchmarks.webp";
+import moneyballOverview from "../../assets/paper/project-prints/moneyball-overview.webp";
+import moneyballUnderTheHood from "../../assets/paper/project-prints/moneyball-under-the-hood.webp";
+import moneyballBenchmarks from "../../assets/paper/project-prints/moneyball-benchmarks.webp";
+import warehouseOverview from "../../assets/paper/project-prints/warehouse-overview.webp";
+import warehouseUnderTheHood from "../../assets/paper/project-prints/warehouse-under-the-hood.webp";
+import warehouseBenchmarks from "../../assets/paper/project-prints/warehouse-benchmarks.webp";
+import workplaceSafetyOverview from "../../assets/paper/project-prints/workplace-safety-overview.webp";
+import workplaceSafetyUnderTheHood from "../../assets/paper/project-prints/workplace-safety-under-the-hood.webp";
+import workplaceSafetyBenchmarks from "../../assets/paper/project-prints/workplace-safety-benchmarks.webp";
+import aegisOverview from "../../assets/paper/project-prints/aegis-overview.webp";
+import aegisUnderTheHood from "../../assets/paper/project-prints/aegis-under-the-hood.webp";
+import aegisBenchmarks from "../../assets/paper/project-prints/aegis-benchmarks.webp";
+import workplaceSafetyResearch from "../../assets/paper/project-prints/workplace-safety-research-landscape.webp";
 
 export const CATEGORIES = [
   {
@@ -131,6 +156,41 @@ const projectHeadings: Record<string, string[]> = {
     "CLOSE A STREET / REPLAN",
   ],
 };
+const projectPosters: Record<string, readonly [string, string, string]> = {
+  "neural-query-optimizer": [
+    neuralQueryOverview,
+    neuralQueryUnderTheHood,
+    neuralQueryBenchmarks,
+  ],
+  "llm-reliability-control-plane": [
+    llmReliabilityOverview,
+    llmReliabilityUnderTheHood,
+    llmReliabilityBenchmarks,
+  ],
+  "fault-tolerant-ml-telemetry": [
+    telemetryOverview,
+    telemetryUnderTheHood,
+    telemetryBenchmarks,
+  ],
+  tradeflow: [tradeflowOverview, tradeflowUnderTheHood, tradeflowBenchmarks],
+  moneyball: [moneyballOverview, moneyballUnderTheHood, moneyballBenchmarks],
+  "warehouse-routing-engine": [
+    warehouseOverview,
+    warehouseUnderTheHood,
+    warehouseBenchmarks,
+  ],
+  "workplace-safety-vision": [
+    workplaceSafetyOverview,
+    workplaceSafetyUnderTheHood,
+    workplaceSafetyBenchmarks,
+  ],
+  "aegis-urban-evacuation": [
+    aegisOverview,
+    aegisUnderTheHood,
+    aegisBenchmarks,
+  ],
+};
+const posterVariantLabels = ["overview", "under the hood", "benchmarks"];
 export function ProjectPrint({
   project,
   index,
@@ -141,6 +201,7 @@ export function ProjectPrint({
   variant?: number;
 }) {
   const metric = project.metrics[variant % project.metrics.length];
+  const poster = projectPosters[project.id]?.[variant];
   const headings = projectHeadings[project.id] ?? [
     shortTitles[index],
     "ARCHITECTURE & DATA FLOW",
@@ -160,31 +221,44 @@ export function ProjectPrint({
       : "Edit obstacles and destinations in the live experiment. Solve with A* and open-path Held–Karp.",
   ];
   return (
-    <div className={`project-print print-${index} print-variant-${variant}`}>
-      <span className="print-kicker">
-        AMRITESHKUMAR YADAV / {String(index + 1).padStart(2, "0")}
-      </span>
-      <h3>{headings[variant]}</h3>
-      <ProjectDrawing kind={index} variant={variant} />
-      <div className="print-bottom">
-        {variant === 2 ? (
-          <>
-            <strong>{metric.value}</strong>
-            <span>{metric.label}</span>
-            <small>Source artifact linked in the project notebook.</small>
-          </>
-        ) : variant === 1 ? (
-          <>
-            <strong>{project.stack.slice(0, 3).join(" / ")}</strong>
-            <span>{project.built[0]}</span>
-          </>
-        ) : (
-          <>
-            <strong>{project.title}</strong>
-            <span>{notes[variant]}</span>
-          </>
-        )}
-      </div>
+    <div
+      className={`project-print print-${index} print-variant-${variant}${poster ? " project-print-has-artwork" : ""}`}
+    >
+      {poster ? (
+        <img
+          className="project-print-artwork"
+          src={poster}
+          alt={`${project.title} ${posterVariantLabels[variant]} poster`}
+          data-testid={`project-artwork-${project.id}-${variant}`}
+        />
+      ) : (
+        <>
+          <span className="print-kicker">
+            AMRITESHKUMAR YADAV / {String(index + 1).padStart(2, "0")}
+          </span>
+          <h3>{headings[variant]}</h3>
+          <ProjectDrawing kind={index} variant={variant} />
+          <div className="print-bottom">
+            {variant === 2 ? (
+              <>
+                <strong>{metric.value}</strong>
+                <span>{metric.label}</span>
+                <small>Source artifact linked in the project notebook.</small>
+              </>
+            ) : variant === 1 ? (
+              <>
+                <strong>{project.stack.slice(0, 3).join(" / ")}</strong>
+                <span>{project.built[0]}</span>
+              </>
+            ) : (
+              <>
+                <strong>{project.title}</strong>
+                <span>{notes[variant]}</span>
+              </>
+            )}
+          </div>
+        </>
+      )}
     </div>
   );
 }
@@ -338,8 +412,8 @@ export function PaperWall({
           { p: indices[0], v: 0 },
           { p: indices[0], v: 2 },
           { p: indices[0], v: 1 },
-          { p: indices[1], v: 0 },
-          { p: indices[1], v: 1 },
+          { p: indices[1], v: category === "ai" ? 1 : 0 },
+          { p: indices[1], v: category === "ai" ? 0 : 1 },
           { p: indices[1], v: 2 },
         ]
       : Array.from({ length: 6 }, (_, v) => ({ p: indices[0] ?? 0, v }));
@@ -391,18 +465,12 @@ export function PaperWall({
               onClick={() => openProject("workplace-safety-vision")}
               aria-label="Open workplace safety research notebook"
             >
-              <span>
-                <small>IEEE RMKMATE 2026</small>
-                <strong>
-                  WORKPLACE SAFETY.
-                  <br />
-                  AN EXTRA PAIR
-                  <br />
-                  OF EYES.
-                </strong>
-                <small>COMPUTER VISION / PPE / INTRUSION MONITORING</small>
-              </span>
-              <ProjectDrawing kind={6} />
+              <img
+                className="research-banner-image"
+                src={workplaceSafetyResearch}
+                alt=""
+                data-testid="research-banner-image"
+              />
             </button>
             <article className="loose-page research-paper">
               <span className="hand-caption">

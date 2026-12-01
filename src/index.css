@@ -1054,17 +1054,6 @@ em {
 .contact-bottom p {
   font-size: 17px;
 }
-.contact-email {
-  display: inline-block;
-  font-size: clamp(15px, 2.2vw, 27px);
-  border-bottom: 1px solid var(--ink);
-  padding: 10px 0;
-  overflow-wrap: anywhere;
-}
-.contact-email span {
-  color: var(--red);
-  margin-left: 20px;
-}
 .contact-links {
   display: flex;
   flex-direction: column;
@@ -1852,12 +1841,6 @@ em {
   }
   .contact-bottom p {
     font-size: 14px;
-  }
-  .contact-email {
-    font-size: 16px;
-  }
-  .contact-email span {
-    margin-left: 8px;
   }
   .contact-links {
     flex-direction: row;

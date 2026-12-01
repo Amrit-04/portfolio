@@ -810,20 +810,14 @@ html:has(.paper-portfolio) {
   position: absolute;
   display: block;
   text-align: left;
-  filter: drop-shadow(0 3px 5px #1d160b26);
-  transition: filter 0.16s;
 }
 .wall-print:hover,
 .wall-print:focus-visible {
   z-index: 10;
-  filter: drop-shadow(0 8px 10px #1d160b55);
 }
-.wall-print:after {
-  content: "";
-  position: absolute;
-  inset: 0;
-  pointer-events: none;
-  box-shadow: inset 0 0 0 1px #1112;
+.wall-print:focus-visible {
+  outline: 2px solid #171612;
+  outline-offset: 3px;
 }
 .project-print {
   width: 100%;
@@ -875,6 +869,23 @@ html:has(.paper-portfolio) {
   height: auto;
   max-height: 52%;
   flex: 1;
+}
+.project-print-has-artwork {
+  aspect-ratio: 1643 / 2200;
+  padding: 0;
+  display: block;
+  background: transparent;
+  background-image: none;
+  border: 1px solid #171612;
+}
+.project-print-has-artwork::after {
+  display: none;
+}
+.project-print-artwork {
+  display: block;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
 }
 .project-drawing {
   --art-accent: #c7795d;
@@ -1008,6 +1019,9 @@ html:has(.paper-portfolio) {
     sans-serif;
   overflow-wrap: anywhere;
 }
+.information-wall .loose-page {
+  font-family: "Special Elite", monospace;
+}
 .loose-page:before {
   content: "";
   position: absolute;
@@ -1104,10 +1118,6 @@ html:has(.paper-portfolio) {
   display: block;
   font-size: 42px;
   margin: 20px 0;
-}
-.social-dialog .contact-email {
-  font: 16px/1.5 monospace;
-  overflow-wrap: anywhere;
 }
 .paper-splash {
   position: fixed;
@@ -1233,10 +1243,7 @@ html:has(.paper-portfolio) {
 .landscape-wall .wall-caption {
   top: 225cqw;
 }
-.landscape-print {
-  border: 9px solid #fffef8;
-}
-.landscape-print:before {
+.landscape-print::before {
   content: "";
   position: absolute;
   left: 3%;
@@ -1257,6 +1264,12 @@ html:has(.paper-portfolio) {
   grid-template-columns: 52% 48%;
   grid-template-rows: 12% 42% 46%;
   padding: 5%;
+}
+.landscape-print .project-print-has-artwork {
+  aspect-ratio: 2200 / 1228;
+  display: block;
+  padding: 0;
+  background: transparent;
 }
 .landscape-print .print-kicker {
   grid-column: 1 / -1;
@@ -1313,33 +1326,18 @@ html:has(.paper-portfolio) {
   left: -0.84%;
   top: -1.12cqw;
   width: 99.91%;
-  aspect-ratio: 2.42;
-  display: flex;
-  align-items: center;
-  padding: 4%;
-  gap: 5%;
-  background: #243a50;
-  color: #f4f1de;
+  aspect-ratio: 1376 / 768;
+  display: block;
+  padding: 0;
+  overflow: hidden;
+  background: transparent;
   box-shadow: 0 3px 7px #221e1440;
-  text-align: left;
 }
-.research-banner > span {
-  width: 53%;
-  display: flex;
-  flex-direction: column;
-  gap: 2cqw;
-}
-.research-banner strong {
-  font:
-    700 5.6cqw/1.05 Amatic,
-    sans-serif;
-}
-.research-banner small {
-  font: 400 1.65cqw/1.3 monospace;
-}
-.research-banner .project-drawing {
-  width: 40%;
+.research-banner-image {
+  display: block;
+  width: 100%;
   height: 100%;
+  object-fit: cover;
 }
 .wall-research .information-wall {
   height: auto;
@@ -1348,7 +1346,7 @@ html:has(.paper-portfolio) {
 }
 .wall-research .research-paper {
   left: 0.56%;
-  top: 40.73cqw;
+  top: 57cqw;
   width: 75.84%;
   transform: rotate(3deg);
 }
@@ -1541,9 +1539,6 @@ html:has(.paper-portfolio) {
   }
   .social-dialog a {
     font-size: 36px;
-  }
-  .social-dialog .contact-email {
-    font-size: 14px;
   }
   .project-dialog .folio-title {
     font-size: 42px !important;

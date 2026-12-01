@@ -49,8 +49,19 @@ test.describe("Portfolio Mode & Navigation", () => {
     await researchCategory.click();
     const researchWall = page.getByTestId("wall-research");
     await expect(researchWall).toContainText(/WORKPLACE SAFETY USING COMPUTER VISION/i);
+    await expect(researchWall.locator(".research-paper")).toHaveCSS(
+      "font-family",
+      /Special Elite/,
+    );
     await expect(researchWall.locator(".wall-print")).toHaveCount(0);
-    await expect(researchWall.locator(".project-drawing")).toHaveCount(1);
+    await expect(researchWall.getByTestId("research-banner-image")).toBeVisible();
+    await expect
+      .poll(() =>
+        researchWall
+          .getByTestId("research-banner-image")
+          .evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(researchWall.locator(".research-banner")).toBeVisible();
     const resumeLink = page.locator('[data-testid="resume-btn"]');
     await expect(resumeLink).toBeVisible();
@@ -62,10 +73,55 @@ test.describe("Portfolio Mode & Navigation", () => {
     expect(resumeHref).toContain("Amriteshkumar_Yadav_.pdf");
     await page.keyboard.press("Escape");
     const found = new Set<string>();
-    for (const category of ["ai", "systems", "quant", "algorithms"]) {
+    const artworkByCategory = [
+      ["ai", ["neural-query-optimizer", "workplace-safety-vision"]],
+      ["systems", ["llm-reliability-control-plane", "fault-tolerant-ml-telemetry"]],
+      ["quant", ["tradeflow", "moneyball"]],
+      ["algorithms", ["warehouse-routing-engine", "aegis-urban-evacuation"]],
+    ] as const;
+    for (const [category, projectIds] of artworkByCategory) {
       await page.getByTestId(`category-${category}`).click();
+      const wall = page.getByTestId(`wall-${category}`);
+      for (const projectId of projectIds) {
+        for (const variant of [0, 1, 2] as const) {
+          await expect(
+            wall.getByTestId(`project-artwork-${projectId}-${variant}`),
+          ).toBeVisible();
+        }
+      }
+      if (category === "ai") {
+        const workplaceSafetyPosters = await wall
+          .locator('[data-testid^="project-artwork-workplace-safety-vision-"]')
+          .evaluateAll((images) =>
+            images.map((image) => image.getAttribute("data-testid")),
+          );
+        expect(workplaceSafetyPosters).toEqual([
+          "project-artwork-workplace-safety-vision-1",
+          "project-artwork-workplace-safety-vision-0",
+          "project-artwork-workplace-safety-vision-2",
+        ]);
+      }
+      if (category === "systems" || category === "quant") {
+        const landscapeArtwork = wall.locator(".project-print-has-artwork").first();
+        await expect(landscapeArtwork).toHaveCSS("padding", "0px");
+        await expect(landscapeArtwork).toHaveCSS(
+          "background-color",
+          "rgba(0, 0, 0, 0)",
+        );
+      }
+      await expect
+        .poll(() =>
+          wall.locator(".project-print-artwork").evaluateAll((images) =>
+            images.every(
+              (image) =>
+                image instanceof HTMLImageElement &&
+                image.complete &&
+                image.naturalWidth > 0,
+            ),
+          ),
+        )
+        .toBe(true);
       if (category === "algorithms") {
-        const wall = page.getByTestId("wall-algorithms");
         await expect(wall.locator(".wall-print")).toHaveCount(6);
         await expect(
           wall.getByRole("button", {

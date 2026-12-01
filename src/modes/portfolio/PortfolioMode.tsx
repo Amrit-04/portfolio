@@ -17,6 +17,14 @@ const asides = [
   "Yes, the bicycle really has physics.",
   "The source code is part of the story.",
   "Still curious? Me too.",
+  "The bug waited until the demo to introduce itself.",
+  "I named it temporary. It has tenure now.",
+  "One quick fix became a side quest with its own map.",
+  "The tests passed. I asked them to confirm.",
+  "Neural networks are great at parties: they know how to make connections.",
+  "I asked my model for a pun. It returned a loss function.",
+  "My AI is very attentive. It keeps asking for more attention.",
+  "I asked AI to draw a bike. It tried to train on the wheel.",
 ];
 export default function PortfolioMode({
   onEnterTrack,
@@ -436,7 +444,7 @@ export default function PortfolioMode({
               </g>
             </svg>
           </figure>
-          <p className="process-credit">ORIGINAL ART</p>
+          <p className="process-credit">ORIGINAL ART · AI-ASSISTED</p>
           <a
             href="#about"
             className="paper-signature"
@@ -512,8 +520,8 @@ export default function PortfolioMode({
           <a href={SITE.links.linkedin} target="_blank" rel="noreferrer">
             [ LINKEDIN ↗ ]
           </a>
-          <a className="contact-email" href={SITE.links.email}>
-            {SITE.links.email.replace("mailto:", "")}
+          <a href={SITE.links.instagram} target="_blank" rel="noreferrer">
+            [ INSTAGRAM ↗ ]
           </a>
         </PaperDialog>
       )}

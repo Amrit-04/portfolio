@@ -8,6 +8,7 @@ export const SITE = {
   links: {
     github: 'https://github.com/Amrit-04',
     linkedin: 'https://www.linkedin.com/in/amriteshkumar-yadav-214594250/',
+    instagram: 'https://www.instagram.com/amritesh._.21/',
     email: 'mailto:amriteshyadav2004@gmail.com',
   },
 };
