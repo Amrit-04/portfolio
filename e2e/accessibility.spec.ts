@@ -150,7 +150,17 @@ test("About landing, scrollspy, sign-off and bounded phone wall panning", async 
   await expect(page.locator(".process-credit")).toHaveText(
     "ORIGINAL ART · AI-ASSISTED",
   );
-  await expect(page.locator(".process-illustration")).toBeVisible();
+  const processIllustration = page.locator(".process-illustration");
+  await expect(processIllustration).toBeVisible();
+  await expect(processIllustration).toHaveAttribute(
+    "alt",
+    "Hand-drawn illustration of Amritesh sketching at a desk.",
+  );
+  await expect
+    .poll(() =>
+      processIllustration.evaluate((image: HTMLImageElement) => image.naturalWidth),
+    )
+    .toBeGreaterThan(0);
   const portrait = page.getByRole("button", {
     name: "Click the portrait to reveal a note from the programmer",
   });
@@ -158,6 +168,7 @@ test("About landing, scrollspy, sign-off and bounded phone wall panning", async 
     "src",
     /about-character.*webp/,
   );
+  await expect(portrait.locator("img")).toHaveCSS("mix-blend-mode", "multiply");
   await expect(portrait.locator(".gag-click-cue")).toContainText("CLICK ME");
   await portrait.click();
   await expect(page.locator(".gag-aside")).toHaveText(

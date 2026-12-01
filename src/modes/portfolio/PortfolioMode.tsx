@@ -4,6 +4,7 @@ import { InkArrow, InkFilters, InkFrame } from "../../components/PaperArt";
 import { CATEGORIES, PaperDialog, PaperWall } from "./PaperWalls";
 import aboutCharacter from "../../assets/paper/about-character.webp";
 import playgroundBike from "../../assets/paper/playground-bike.png";
+import processIllustration from "../../assets/paper/process-illustration.webp";
 import { getAssetUrl } from "../../lib/assets";
 import { sfx } from "../../lib/sound";
 import "./paper-portfolio.css";
@@ -298,7 +299,7 @@ export default function PortfolioMode({
           <img
             className="about-character"
             src={aboutCharacter}
-            alt="Hand-drawn portrait of Amriteshkumar Yadav waving."
+            alt="Hand-drawn portrait of Amriteshkumar Yadav waving in a Santa hat."
           />
           <span className="about-hey" aria-hidden="true">
             — HEY.
@@ -420,36 +421,11 @@ export default function PortfolioMode({
             </a>
           </div>
           <figure className="process-print" data-testid="process-art">
-            <svg
+            <img
               className="process-illustration"
-              viewBox="0 0 720 592"
-              role="img"
-              aria-labelledby="process-illustration-title"
-            >
-              <title id="process-illustration-title">
-                A hand-drawn sketch of a question, prototype, and feedback loop
-              </title>
-              <path
-                className="process-route"
-                d="M211 191c26-20 38-15 58 13m181 80c29 18 42 17 61-9"
-              />
-              <path className="process-arrow" d="m254 194 15 9-14 8m240 72 15-8-3 17" />
-              <g className="process-node">
-                <path d="M38 104q8-5 18-2h141q13 1 14 12l-1 135q-2 12-15 12H51q-13-2-13-14z" />
-                <text x="60" y="146">01 / QUESTION</text>
-                <path d="M69 173h91m-91 18h64m-64 18h79" />
-              </g>
-              <g className="process-node">
-                <path d="M269 242q6-7 18-6h140q13 2 14 13l-2 133q-1 13-14 13H283q-13-1-14-14z" />
-                <text x="292" y="284">02 / PROTOTYPE</text>
-                <path d="M301 312h91m-91 18h64m-64 18h79" />
-              </g>
-              <g className="process-node">
-                <path d="M510 103q8-4 18-2h142q13 1 14 13l-1 136q-2 11-15 11H524q-13-1-14-14z" />
-                <text x="531" y="146">03 / FEEDBACK</text>
-                <path d="M540 173h92m-92 18h66m-66 18h78" />
-              </g>
-            </svg>
+              src={processIllustration}
+              alt="Hand-drawn illustration of Amritesh sketching at a desk."
+            />
           </figure>
           <p className="process-credit">ORIGINAL ART · AI-ASSISTED</p>
           <a

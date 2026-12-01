@@ -12,9 +12,15 @@ test.describe("Portfolio Mode & Navigation", () => {
     const aboutCharacter = page.locator("img.about-character");
     await expect(aboutCharacter).toHaveAttribute(
       "alt",
-      "Hand-drawn portrait of Amriteshkumar Yadav waving.",
+      "Hand-drawn portrait of Amriteshkumar Yadav waving in a Santa hat.",
     );
     await expect(aboutCharacter).toBeVisible();
+    await expect(aboutCharacter).toHaveCSS("mix-blend-mode", "multiply");
+    await expect
+      .poll(() =>
+        aboutCharacter.evaluate((image: HTMLImageElement) => image.naturalWidth),
+      )
+      .toBeGreaterThan(0);
     await expect(aboutCharacter).toHaveCSS(
       "clip-path",
       "inset(0px 0px 4%)",
