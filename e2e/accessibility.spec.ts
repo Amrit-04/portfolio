@@ -88,9 +88,9 @@ test("category keyboard navigation and browser history preserve OpenRider", asyn
   await page.getByTestId("enter-track-nav").click();
   await expect(page).toHaveURL(/\/portfolio\/openrider\/index\.html$/);
   await page.goForward();
-  await expect(page).toHaveTitle("Red Bull Rampage | OpenRider");
+  await expect(page).toHaveTitle("Amritesh // Canyon Run | OpenRider");
   await expect(
-    page.getByRole("heading", { name: "RED BULL RAMPAGE" }),
+    page.getByRole("heading", { name: "AMRITESH CANYON RUN" }),
   ).toBeVisible();
 });
 

@@ -10,6 +10,9 @@ type GameTrack = {
         velocity: { x: number; y: number };
         drive(tangent: { x: number; y: number }): void;
       };
+      backWheel: { size: number };
+      direction: number;
+      constructor: { bikeName?: string };
     };
     snapshots: unknown[];
     dead: boolean;
@@ -38,12 +41,12 @@ const bikePosition = (page: Page) =>
     return { x, y };
   });
 
-test("legacy ride URL and Playground launch open Rampage", async ({ page }) => {
+test("legacy ride URL and Playground launch open Canyon Run", async ({ page }) => {
   await page.goto("./#/ride");
   await expect(page).toHaveURL(/\/portfolio\/openrider\/index\.html$/);
-  await expect(page).toHaveTitle("Red Bull Rampage | OpenRider");
+  await expect(page).toHaveTitle("Amritesh // Canyon Run | OpenRider");
   await expect(
-    page.getByRole("heading", { name: "RED BULL RAMPAGE" }),
+    page.getByRole("heading", { name: "AMRITESH CANYON RUN" }),
   ).toBeVisible();
 
   await page.getByRole("link", { name: "← Portfolio", exact: true }).click();
@@ -130,4 +133,37 @@ test("previous checkpoint rolls back one checkpoint and Shift+R restarts", async
     .poll(async () => Number(await page.locator("#hudTime").textContent()))
     .toBeLessThan(0.5);
   await expect(previousCheckpoint).toBeDisabled();
+});
+
+test("starts on MTB by default, flips direction with Z, and switches MTB/BMX with V", async ({
+  page,
+}) => {
+  await startGame(page);
+  const initial = await page.evaluate(() => {
+    const inst = (window as DebugWindow).__game?.track?.playerRunner?.instance;
+    return inst ? { bikeName: inst.constructor.bikeName, dir: inst.direction, wheel: inst.backWheel.size } : null;
+  });
+  expect(initial).toEqual({ bikeName: "MTB", dir: 1, wheel: 14 });
+
+  await page.keyboard.press("KeyZ");
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as DebugWindow).__game?.track?.playerRunner?.instance?.direction),
+    )
+    .toBe(-1);
+
+  await page.keyboard.press("KeyV");
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as DebugWindow).__game?.track?.playerRunner?.instance?.constructor?.bikeName),
+    )
+    .toBe("BMX");
+  await expect(page.locator("#bikeToggleBtn")).toContainText("Bike: BMX");
+
+  await page.keyboard.press("KeyV");
+  await expect
+    .poll(() =>
+      page.evaluate(() => (window as DebugWindow).__game?.track?.playerRunner?.instance?.constructor?.bikeName),
+    )
+    .toBe("MTB");
 });

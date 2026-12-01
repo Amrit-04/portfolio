@@ -3,7 +3,7 @@
 <head>
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width,initial-scale=1,maximum-scale=1,user-scalable=no">
-    <title>Red Bull Rampage | OpenRider</title>
+    <title>Amritesh // Canyon Run | OpenRider</title>
     <style>
         @font-face {
             font-family: "Portfolio Amatic";
@@ -295,6 +295,33 @@
         #status.on {
             display: block;
         }
+        #bannerStack {
+            position: fixed;
+            top: 84px;
+            left: 50%;
+            transform: translateX(-50%);
+            display: flex;
+            gap: 8px;
+            z-index: 25;
+            pointer-events: none;
+        }
+        .mode-pill {
+            padding: 6px 14px;
+            border: 1.5px solid var(--ink);
+            background: var(--paper-light);
+            font: 700 22px/1 "Portfolio Amatic", "Arial Narrow", sans-serif;
+            letter-spacing: 0.08em;
+            color: var(--ink);
+            box-shadow: 3px 4px 0 #17161224;
+            display: none;
+        }
+        .mode-pill.on {
+            display: block;
+        }
+        .mode-pill.grav {
+            border-color: var(--accent);
+            color: var(--accent);
+        }
         @media (max-width: 640px) {
             .controls { display: none; }
             .card { padding: 7px 10px; min-width: 84px; }
@@ -477,7 +504,13 @@
 </head>
 <body>
     <a class="openrider-back" href="/portfolio/#top">← Portfolio</a>
+    <div id="bannerStack" aria-live="polite">
+        <div class="mode-pill slow" id="slowBanner">SLOW MOTION</div>
+        <div class="mode-pill grav" id="gravBanner">GRAVITY CHANGED</div>
+    </div>
     <div id="rideActions" aria-label="Ride options">
+        <button class="ride-action" id="bikeToggleBtn" type="button" title="Switch between MTB and BMX (V)">Bike: MTB · V</button>
+        <button class="ride-action" id="flipBikeBtn" type="button" title="Flip bike facing direction (Z)">Flip · Z (→)</button>
         <button class="ride-action" id="previousCheckpoint" type="button" disabled title="Return to the checkpoint before the latest one (P)">Previous checkpoint · P</button>
         <button class="ride-action" id="restartMap" type="button" disabled title="Restart the course from its start (Shift+R)">Restart map · Shift+R</button>
     </div>
@@ -489,8 +522,8 @@
             <div class="sub" id="hudBest">BEST —</div>
         </div>
         <div class="hud-card" id="hudMid">
-            <div class="label">Red Bull Rampage</div>
-            <div class="value">RAMPAGE<span class="accent">.</span>01</div>
+            <div class="label">Amritesh · Canyon Run</div>
+            <div class="value">CANYON<span class="accent">.</span>01</div>
             <div id="pips"><i class="pip on"></i><i class="pip"></i><i class="pip"></i></div>
         </div>
         <div class="hud-card" id="hudRight">
@@ -505,15 +538,16 @@
         <div class="row"><kbd>←</kbd><kbd>A</kbd> lean back</div>
         <div class="row"><kbd>→</kbd><kbd>D</kbd> lean forward</div>
         <div class="row"><kbd>SPACE</kbd><kbd>Z</kbd> flip bike</div>
+        <div class="row"><kbd>V</kbd> MTB / BMX</div>
         <div class="row"><kbd>R</kbd> respawn · <kbd>P</kbd> previous checkpoint · <kbd>SHIFT+R</kbd> restart map</div>
     </div>
     <div id="status"></div>
     <div id="overlay">
         <div class="panel">
-            <div class="kicker" id="ovKicker">SAWYERL · FREE RIDER HD TRACK 961453</div>
-            <h1 id="ovTitle">RED BULL <span>RAMPAGE</span></h1>
+            <div class="kicker" id="ovKicker">CUSTOM STORY TRACK · INTERACTIVE PORTFOLIO</div>
+            <h1 id="ovTitle">AMRITESH <span>CANYON RUN</span></h1>
             <p class="desc" id="ovSub">
-                Ride the Red Bull Rampage course rebuilt from the original community track geometry. Hit checkpoints and make it to the finish.
+                Ride a custom freeride canyon course with slow-motion &amp; gravity engineering showcases across Amritesh's AI/ML, distributed backend, and quant systems. Starts on MTB by default.
             </p>
             <div class="keygrid">
                 <div><kbd>↑</kbd><kbd>W</kbd> Accelerate</div>
@@ -521,14 +555,212 @@
                 <div><kbd>←</kbd><kbd>A</kbd> Lean back · backflip</div>
                 <div><kbd>→</kbd><kbd>D</kbd> Lean forward · frontflip</div>
                 <div><kbd>SPACE</kbd><kbd>Z</kbd> Flip facing</div>
+                <div><kbd>V</kbd> Switch MTB / BMX</div>
                 <div><kbd>R</kbd> Respawn at checkpoint</div>
                 <div><kbd>P</kbd> Previous checkpoint</div>
                 <div><kbd>SHIFT</kbd><kbd>R</kbd> Restart map</div>
             </div>
             <div class="cta pulse" id="ovHint">Press Enter to ride</div>
-            <div class="fine" id="ovFine">OpenRider conversion · original track by SawyerL · FRHD track 961453</div>
+            <div class="fine" id="ovFine">OpenRider custom remix · hit checkpoints &amp; ride to the cheering cats finish</div>
         </div>
     </div>
 
+    <script>
+      (function () {
+        const slowBanner = document.getElementById("slowBanner");
+        const gravBanner = document.getElementById("gravBanner");
+        const bikeToggleBtn = document.getElementById("bikeToggleBtn");
+        const flipBikeBtn = document.getElementById("flipBikeBtn");
+        let bikePair = null;
+
+        function ensureBikePair(pr) {
+          if (bikePair) return bikePair;
+          const CurrentClass = pr.bikeClass;
+          const BaseBike = Object.getPrototypeOf(CurrentClass);
+          const isMtb = CurrentClass.bikeName === "MTB";
+
+          class BmxRuntime extends BaseBike {
+            static get bikeName() { return "BMX"; }
+            constructor(tr, rn) {
+              super(tr, rn);
+              this.hitbox.size = 14;
+              this.backWheel.size = 11.7;
+              this.frontWheel.size = 11.7;
+              this.headToBack.len = 45;
+              this.headToBack.lengthTowards = 45;
+              this.headToBack.springConstant = 0.35;
+              this.headToBack.dampConstant = 0.3;
+              this.frontToBack.len = 42;
+              this.frontToBack.lengthTowards = 42;
+              this.frontToBack.springConstant = 0.35;
+              this.frontToBack.dampConstant = 0.3;
+              this.headToFront.len = 45;
+              this.headToFront.lengthTowards = 45;
+              this.headToFront.springConstant = 0.35;
+              this.headToFront.dampConstant = 0.3;
+              this.rotationFactor = 6;
+              this.setBikeInitialState(tr.origin);
+            }
+            setBikeInitialState(origin) {
+              if (!this.hitbox || !this.hitbox.pos) return;
+              const V2 = this.hitbox.pos.constructor;
+              this.hitbox.pos = new V2(origin.x, origin.y - 1);
+              this.hitbox.oldPos = this.hitbox.pos.clone();
+              this.hitbox.displayPos = this.hitbox.pos.clone();
+              this.backWheel.pos = new V2(origin.x - 21, origin.y + 38);
+              this.backWheel.oldPos = this.backWheel.pos.clone();
+              this.backWheel.displayPos = this.backWheel.pos.clone();
+              this.frontWheel.pos = new V2(origin.x + 21, origin.y + 38);
+              this.frontWheel.oldPos = this.frontWheel.pos.clone();
+              this.frontWheel.displayPos = this.frontWheel.pos.clone();
+            }
+          }
+
+          class MtbRuntime extends BaseBike {
+            static get bikeName() { return "MTB"; }
+            constructor(tr, rn) {
+              super(tr, rn);
+              this.hitbox.size = 14;
+              this.backWheel.size = 14;
+              this.frontWheel.size = 14;
+              this.headToBack.len = 47;
+              this.headToBack.lengthTowards = 47;
+              this.headToBack.springConstant = 0.2;
+              this.headToBack.dampConstant = 0.3;
+              this.frontToBack.len = 45;
+              this.frontToBack.lengthTowards = 45;
+              this.frontToBack.springConstant = 0.2;
+              this.frontToBack.dampConstant = 0.3;
+              this.headToFront.len = 45;
+              this.headToFront.lengthTowards = 45;
+              this.headToFront.springConstant = 0.2;
+              this.headToFront.dampConstant = 0.3;
+              this.rotationFactor = 8;
+              this.setBikeInitialState(tr.origin);
+            }
+            setBikeInitialState(origin) {
+              if (!this.hitbox || !this.hitbox.pos) return;
+              const V2 = this.hitbox.pos.constructor;
+              this.hitbox.pos = new V2(origin.x + 2, origin.y - 3);
+              this.hitbox.oldPos = this.hitbox.pos.clone();
+              this.hitbox.displayPos = this.hitbox.pos.clone();
+              this.backWheel.pos = new V2(origin.x - 23, origin.y + 35);
+              this.backWheel.oldPos = this.backWheel.pos.clone();
+              this.backWheel.displayPos = this.backWheel.pos.clone();
+              this.frontWheel.pos = new V2(origin.x + 23, origin.y + 35);
+              this.frontWheel.oldPos = this.frontWheel.pos.clone();
+              this.frontWheel.displayPos = this.frontWheel.pos.clone();
+            }
+          }
+
+          bikePair = {
+            MTB: isMtb ? CurrentClass : MtbRuntime,
+            BMX: isMtb ? BmxRuntime : CurrentClass,
+          };
+          return bikePair;
+        }
+
+        function copyBikeKinematicState(src, dst) {
+          if (src.direction === -1 && dst.direction !== -1) {
+            dst.turn();
+          }
+          dst.slow = src.slow;
+          dst.slowParity = src.slowParity;
+          dst.distance = src.distance;
+          dst.gravity.x = src.gravity.x;
+          dst.gravity.y = src.gravity.y;
+          dst.backWheel.speedValue = src.backWheel.speedValue;
+          for (const partName of ["hitbox", "backWheel", "frontWheel"]) {
+            const sPart = src[partName];
+            const dPart = dst[partName];
+            dPart.pos.x = sPart.pos.x;
+            dPart.pos.y = sPart.pos.y;
+            dPart.oldPos.x = sPart.oldPos.x;
+            dPart.oldPos.y = sPart.oldPos.y;
+            dPart.displayPos.x = sPart.displayPos.x;
+            dPart.displayPos.y = sPart.displayPos.y;
+            dPart.velocity.x = sPart.velocity.x;
+            dPart.velocity.y = sPart.velocity.y;
+          }
+          if (src.keyLog && dst.keyLog) {
+            for (const [k, arr] of src.keyLog.entries()) {
+              dst.keyLog.set(k, [...arr]);
+            }
+          }
+        }
+
+        function toggleBikeModel() {
+          const t = window.__game && window.__game.track;
+          const pr = t && t.playerRunner;
+          if (!t || !pr || !pr.instance) return;
+          const pair = ensureBikePair(pr);
+          const nextName = pr.bikeClass.bikeName === "MTB" ? "BMX" : "MTB";
+          const NextClass = pair[nextName];
+          const cur = pr.instance;
+
+          const nextBike = new NextClass(t, pr);
+          copyBikeKinematicState(cur, nextBike);
+
+          pr.bikeClass = NextClass;
+          pr.initialBike = new NextClass(t, pr);
+          pr.instance = nextBike;
+          t.focalPoint = nextBike.hitbox;
+          bikeToggleBtn.textContent = "Bike: " + nextName + " · V";
+        }
+
+        function flipBikeDirection() {
+          const t = window.__game && window.__game.track;
+          const bike = t && t.playerRunner && t.playerRunner.instance;
+          if (!bike) return;
+          bike.turn();
+        }
+
+        bikeToggleBtn.addEventListener("click", () => {
+          bikeToggleBtn.blur();
+          toggleBikeModel();
+        });
+        flipBikeBtn.addEventListener("click", () => {
+          flipBikeBtn.blur();
+          flipBikeDirection();
+        });
+
+        window.addEventListener("keydown", (e) => {
+          if (e.ctrlKey || e.metaKey || e.altKey) return;
+          const t = window.__game && window.__game.track;
+          if (!t || !t.playerRunner || !t.playerRunner.instance) return;
+          if (e.code === "KeyV" && !e.repeat) {
+            e.preventDefault();
+            toggleBikeModel();
+          } else if (e.code === "KeyZ" && !e.repeat) {
+            e.preventDefault();
+            e.stopImmediatePropagation();
+            flipBikeDirection();
+          }
+        }, true);
+
+        function pollEffects() {
+          const t = window.__game && window.__game.track;
+          const bike = t && t.playerRunner && t.playerRunner.instance;
+          if (bike) {
+            slowBanner.classList.toggle("on", Boolean(bike.slow));
+            const g = bike.gravity;
+            const gravChanged = g && (Math.abs(g.x) > 0.02 || Math.abs(g.y - 0.3) > 0.02);
+            gravBanner.classList.toggle("on", Boolean(gravChanged));
+            const bName = bike.constructor.bikeName || "MTB";
+            const expectedBikeText = "Bike: " + bName + " · V";
+            if (bikeToggleBtn.textContent !== expectedBikeText) {
+              bikeToggleBtn.textContent = expectedBikeText;
+            }
+            const dirArrow = bike.direction === -1 ? "←" : "→";
+            const expectedFlipText = "Flip · Z (" + dirArrow + ")";
+            if (flipBikeBtn.textContent !== expectedFlipText) {
+              flipBikeBtn.textContent = expectedFlipText;
+            }
+          }
+          requestAnimationFrame(pollEffects);
+        }
+        requestAnimationFrame(pollEffects);
+      })();
+    </script>
 </body>
 </html>
