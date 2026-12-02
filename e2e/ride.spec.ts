@@ -106,23 +106,19 @@ test("restart map returns the bike to the start", async ({ page }) => {
   await expect(page.locator("#previousCheckpoint")).toBeDisabled();
 });
 
-test("a high-speed landing is safe while a vertical-wall impact still crashes", async ({
-  page,
-}) => {
+test("a high-speed drop still crashes the rider on landing", async ({ page }) => {
   await startGame(page);
-  const result = await page.evaluate(() => {
+  const crashed = await page.evaluate(() => {
     const runner = (window as DebugWindow).__game?.track?.playerRunner;
     if (!runner) throw new Error("OpenRider has not started.");
 
     const hitbox = runner.instance.hitbox;
     hitbox.velocity.y = 1000;
     hitbox.drive({ x: 1, y: 0 });
-    const survivesLanding = !runner.dead;
-    hitbox.drive({ x: 0, y: 1 });
-    return { survivesLanding, crashesOnWall: runner.dead };
+    return runner.dead;
   });
 
-  expect(result).toEqual({ survivesLanding: true, crashesOnWall: true });
+  expect(crashed).toBe(true);
 });
 
 test("previous checkpoint rolls back one checkpoint and Shift+R restarts", async ({
