@@ -10,12 +10,23 @@ type GameTrack = {
         velocity: { x: number; y: number };
         drive(tangent: { x: number; y: number }): void;
       };
-      backWheel: { size: number };
+      backWheel: {
+        size: number;
+        velocity: { x: number; y: number };
+        drive(tangent: { x: number; y: number }): void;
+      };
+      frontWheel: {
+        size: number;
+        velocity: { x: number; y: number };
+        drive(tangent: { x: number; y: number }): void;
+      };
       direction: number;
       constructor: { bikeName?: string };
     };
     snapshots: unknown[];
     dead: boolean;
+    modifiersMask: number;
+    safeLandUntil: number;
     hitCheckpoint(checkpoint: { id: number }): void;
     mustSave: boolean;
     save(): void;
@@ -77,23 +88,50 @@ test("restart map returns the bike to the start", async ({ page }) => {
   await expect(page.locator("#previousCheckpoint")).toBeDisabled();
 });
 
-test("a high-speed landing is safe while a vertical-wall impact still crashes", async ({
+test("wheel landing survives, flipping onto head crashes, and Safe-Land shield prevents fall crash", async ({
   page,
 }) => {
   await startGame(page);
   const result = await page.evaluate(() => {
-    const runner = (window as DebugWindow).__game?.track?.playerRunner;
-    if (!runner) throw new Error("OpenRider has not started.");
+    const track = (window as DebugWindow).__game?.track;
+    const runner = track?.playerRunner;
+    if (!track || !runner) throw new Error("OpenRider has not started.");
 
-    const hitbox = runner.instance.hitbox;
-    hitbox.velocity.y = 1000;
-    hitbox.drive({ x: 1, y: 0 });
-    const survivesLanding = !runner.dead;
-    hitbox.drive({ x: 0, y: 1 });
-    return { survivesLanding, crashesOnWall: runner.dead };
+    const Vec2 = runner.instance.hitbox.pos.constructor as new (
+      x: number,
+      y: number,
+    ) => { x: number; y: number };
+    const flatTangent = new Vec2(1, 0);
+
+    // 1) Normal upright landing on wheels at high downward velocity survives
+    runner.instance.backWheel.velocity.y = 40;
+    runner.instance.frontWheel.velocity.y = 40;
+    runner.instance.backWheel.drive(flatTangent);
+    runner.instance.frontWheel.drive(flatTangent);
+    const survivesWheelLanding = !runner.dead;
+
+    // 2) Safe-Land shield protects head/fall impact on steep or flat ground
+    runner.modifiersMask |= 1;
+    runner.safeLandUntil = track.time + 200;
+    runner.instance.hitbox.drive(flatTangent);
+    const survivesWithShield = !runner.dead;
+
+    // 3) Without shield, landing on head (hitbox) crashes normally
+    runner.modifiersMask &= ~1;
+    runner.safeLandUntil = -1;
+    runner.instance.hitbox.drive(flatTangent);
+    return {
+      survivesWheelLanding,
+      survivesWithShield,
+      crashesOnHeadFlip: runner.dead,
+    };
   });
 
-  expect(result).toEqual({ survivesLanding: true, crashesOnWall: true });
+  expect(result).toEqual({
+    survivesWheelLanding: true,
+    survivesWithShield: true,
+    crashesOnHeadFlip: true,
+  });
 });
 
 test("previous checkpoint rolls back one checkpoint and Shift+R restarts", async ({

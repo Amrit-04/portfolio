@@ -322,6 +322,10 @@
             border-color: var(--accent);
             color: var(--accent);
         }
+        .mode-pill.safe {
+            border-color: #0891b2;
+            color: #0e7490;
+        }
         @media (max-width: 640px) {
             .controls { display: none; }
             .card { padding: 7px 10px; min-width: 84px; }
@@ -507,6 +511,7 @@
     <div id="bannerStack" aria-live="polite">
         <div class="mode-pill slow" id="slowBanner">SLOW MOTION</div>
         <div class="mode-pill grav" id="gravBanner">GRAVITY CHANGED</div>
+        <div class="mode-pill safe" id="safeBanner">SAFE LAND</div>
     </div>
     <div id="rideActions" aria-label="Ride options">
         <button class="ride-action" id="bikeToggleBtn" type="button" title="Switch between MTB and BMX (V)">Bike: MTB · V</button>
@@ -569,6 +574,7 @@
       (function () {
         const slowBanner = document.getElementById("slowBanner");
         const gravBanner = document.getElementById("gravBanner");
+        const safeBanner = document.getElementById("safeBanner");
         const bikeToggleBtn = document.getElementById("bikeToggleBtn");
         const flipBikeBtn = document.getElementById("flipBikeBtn");
         let bikePair = null;
@@ -746,6 +752,18 @@
             const g = bike.gravity;
             const gravChanged = g && (Math.abs(g.x) > 0.02 || Math.abs(g.y - 0.3) > 0.02);
             gravBanner.classList.toggle("on", Boolean(gravChanged));
+            const pr = t.playerRunner;
+            const safeActive = Boolean(pr && (pr.modifiersMask & 1));
+            safeBanner.classList.toggle("on", safeActive);
+            if (safeActive) {
+              const until = pr.safeLandUntil;
+              if (until === Infinity) {
+                safeBanner.textContent = "SAFE LAND · ∞";
+              } else {
+                const secs = Math.max(0, (until - t.time) / 50);
+                safeBanner.textContent = "SAFE LAND · " + secs.toFixed(1) + "S";
+              }
+            }
             const bName = bike.constructor.bikeName || "MTB";
             const expectedBikeText = "Bike: " + bName + " · V";
             if (bikeToggleBtn.textContent !== expectedBikeText) {
