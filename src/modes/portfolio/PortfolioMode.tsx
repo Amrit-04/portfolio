@@ -14,7 +14,7 @@ const wallFromHash = () => {
   return CATEGORIES.some((c) => c.id === id) ? id : null;
 };
 const asides = [
-  [
+  
   "A good question is usually the beginning.",
   "Yes, the bicycle really has physics.",
   "The source code is part of the story.",
@@ -45,7 +45,7 @@ const asides = [
   "This project was supposed to take a weekend. That was several weekends ago.",
   "I was going to write something clever here. Then I got distracted.",
   "If you've read all 30 of these, you might need a hobby. I say that with respect."
-]
+
 ];
 export default function PortfolioMode({
   onEnterTrack,
