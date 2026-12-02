@@ -21,6 +21,8 @@ type GameTrack = {
     };
     snapshots: unknown[];
     dead: boolean;
+    modifiersMask: number;
+    safeLandUntil: number;
     hitCheckpoint(checkpoint: { id: number }): void;
     mustSave: boolean;
     save(): void;
@@ -106,19 +108,38 @@ test("restart map returns the bike to the start", async ({ page }) => {
   await expect(page.locator("#previousCheckpoint")).toBeDisabled();
 });
 
-test("a high-speed drop still crashes the rider on landing", async ({ page }) => {
+test("a high-speed drop still crashes the rider on landing unless Safe-Land shield is active", async ({ page }) => {
   await startGame(page);
-  const crashed = await page.evaluate(() => {
-    const runner = (window as DebugWindow).__game?.track?.playerRunner;
-    if (!runner) throw new Error("OpenRider has not started.");
+  const result = await page.evaluate(() => {
+    const track = (window as DebugWindow).__game?.track;
+    const runner = track?.playerRunner;
+    if (!track || !runner) throw new Error("OpenRider has not started.");
 
     const hitbox = runner.instance.hitbox;
+    const Vec2 = hitbox.pos.constructor as new (x: number, y: number) => {
+      x: number;
+      y: number;
+    };
+    const flatTangent = new Vec2(1, 0);
+
+    // Safe-Land (I) protects head/fall impact while active
+    runner.modifiersMask |= 1;
+    runner.safeLandUntil = track.time + 200;
     hitbox.velocity.y = 1000;
-    hitbox.drive({ x: 1, y: 0 });
-    return runner.dead;
+    hitbox.drive(flatTangent);
+    const survivesWithShield = !runner.dead;
+
+    // Without Safe-Land, head contact crashes normally
+    runner.modifiersMask &= ~1;
+    runner.safeLandUntil = -1;
+    hitbox.drive(flatTangent);
+    return { survivesWithShield, crashedWithoutShield: runner.dead };
   });
 
-  expect(crashed).toBe(true);
+  expect(result).toEqual({
+    survivesWithShield: true,
+    crashedWithoutShield: true,
+  });
 });
 
 test("previous checkpoint rolls back one checkpoint and Shift+R restarts", async ({
