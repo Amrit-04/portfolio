@@ -14,6 +14,7 @@ const wallFromHash = () => {
   return CATEGORIES.some((c) => c.id === id) ? id : null;
 };
 const asides = [
+  [
   "A good question is usually the beginning.",
   "Yes, the bicycle really has physics.",
   "The source code is part of the story.",
@@ -26,6 +27,25 @@ const asides = [
   "I asked my model for a pun. It returned a loss function.",
   "My AI is very attentive. It keeps asking for more attention.",
   "I asked AI to draw a bike. It tried to train on the wheel.",
+  "I tried explaining gradient descent to my friend. It went downhill.",
+  "My TODO list has become a historical document.",
+  "I refactored my code. It now makes the same mistakes more elegantly.",
+  "I told Git I needed some space. It created another branch.",
+  "The model was overfitting. I think it was trying too hard.",
+  "I have a theory about everything. Unfortunately, very few are proven.",
+  "Gravity has never let me down.",
+  "My bicycle and I have a lot in common. We're both going through cycles.",
+  "The universe is expanding. I think it needs some personal space.",
+  "I tried to write clean code. It took that personally.",
+  "Somewhere, a semicolon is missing. It knows what it did.",
+  "The compiler and I disagree on a few things. Mostly everything.",
+  "I don't have a procrastination problem. I have a scheduling optimisation problem.",
+  "The website is responsive. I am working on that.",
+  "I put a lot of thought into this. Most of it was unnecessary.",
+  "This project was supposed to take a weekend. That was several weekends ago.",
+  "I was going to write something clever here. Then I got distracted.",
+  "If you've read all 30 of these, you might need a hobby. I say that with respect."
+]
 ];
 export default function PortfolioMode({
   onEnterTrack,
