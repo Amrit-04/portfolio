@@ -1,8 +1,26 @@
 <svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 64 64">
-  <rect x="2.5" y="2.5" width="59" height="59" fill="#F4F1EA" stroke="#1A1A1A" stroke-width="3"/>
-  <path d="M6 46 C 16 46, 22 34, 32 34 S 48 46, 58 46" fill="none" stroke="#1A1A1A" stroke-width="3" stroke-linecap="round"/>
-  <circle cx="19" cy="47" r="6.5" fill="none" stroke="#1A1A1A" stroke-width="2.5"/>
-  <circle cx="45" cy="47" r="6.5" fill="none" stroke="#1A1A1A" stroke-width="2.5"/>
-  <line x1="46" y1="12" x2="46" y2="30" stroke="#1A1A1A" stroke-width="2.5" stroke-linecap="round"/>
-  <path d="M46 12 L60 17 L46 23 Z" fill="#D9381E" stroke="#1A1A1A" stroke-width="1.5" stroke-linejoin="round"/>
+  <rect x="4" y="4" width="56" height="56" rx="7" fill="#FBF9F2" stroke="#171612" stroke-width="4.5" />
+  <path
+    d="M12.5 47.5 L21 15.5 L29.5 47.5 M14.8 35.5 L27.2 34.5"
+    fill="none"
+    stroke="#171612"
+    stroke-width="5.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M34.5 15.5 L42.5 31 L50.5 15.5 M42.5 31 L42.5 47.5"
+    fill="none"
+    stroke="#171612"
+    stroke-width="5.2"
+    stroke-linecap="round"
+    stroke-linejoin="round"
+  />
+  <path
+    d="M12 53 Q32 50 51.5 52.5"
+    fill="none"
+    stroke="#C84B26"
+    stroke-width="3.6"
+    stroke-linecap="round"
+  />
 </svg>
