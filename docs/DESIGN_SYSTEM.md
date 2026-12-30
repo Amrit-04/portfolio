@@ -26,4 +26,4 @@ The physical trail remains a separate lazy `#/ride` route reached from Playgroun
 
 ## Verification boundary
 
-Matched desktop and phone captures are in REVIEW.html. Build/test success is not visual acceptance. The font, character, reel media, print artwork, later wall density and technical notebook interiors intentionally differ from the source. Physical-device, screen-reader, voice-control and cross-browser review are separate checks; no comprehensive WCAG certification or exact pixel match is claimed.
+Build/test success is not visual acceptance. The font, character, reel media, print artwork, wall density and technical notebook interiors are original to this site. Physical-device, screen-reader, voice-control and cross-browser review are separate checks; no comprehensive WCAG certification or exact pixel match is claimed.

@@ -118,7 +118,6 @@ Every performance metric, accuracy claim, and speedup ratio cited across this we
 - [`public/data/golden_predictions.json`](./public/data/golden_predictions.json): 22 verified TPC-H execution plan cost tensors.
 - [`public/data/telemetry_benchmarks.json`](./public/data/telemetry_benchmarks.json): 310s sustained Kafka run, 27 partition tuning results, Go vs Python polyglot benchmarks, and chaos recovery reconciliation.
 - [`public/data/quant_and_routing_benchmarks.json`](./public/data/quant_and_routing_benchmarks.json): 1,260-day walk-forward ICIR, CUDA 1M-path Monte Carlo benchmarks, QAOA circuit metrics, and C++17 routing execution times.
-- [`README_ALIGNMENT_REPORT.md`](./README_ALIGNMENT_REPORT.md): Complete repository audit alignment report.
 
 ---
 

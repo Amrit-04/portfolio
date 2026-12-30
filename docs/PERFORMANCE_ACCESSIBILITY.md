@@ -95,7 +95,7 @@ Physical iOS/Android, Safari/Firefox, real screen readers and voice control, 200
 npm run build
 npm run typecheck
 npm run lint
-npx vitest run tests --reporter=default --reporter=json --outputFile=docs/unit-results.json
+npm test
 npm run size
 npm run test:e2e
 ```
@@ -105,13 +105,12 @@ With production preview on port 4183:
 ```sh
 node scripts/visual-audit.mjs
 node scripts/quality-audit.mjs
-node scripts/create-review.mjs
 ```
 
 Lighthouse diagnostic attempted after the prior complete regression had exited (not concurrently with it):
 
 ```sh
-CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" npx --yes lighthouse@12 http://127.0.0.1:4183/portfolio/ --only-categories=performance,accessibility,best-practices,seo --form-factor=desktop --screenEmulation.disabled --throttling-method=provided --disable-full-page-screenshot --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" --output=json --output-path=docs/lighthouse-adaptation-desktop.json --quiet
+CHROME_PATH="C:/Program Files/Google/Chrome/Application/chrome.exe" npx --yes lighthouse@12 http://127.0.0.1:4183/portfolio/ --only-categories=performance,accessibility,best-practices,seo --form-factor=desktop --screenEmulation.disabled --throttling-method=provided --disable-full-page-screenshot --chrome-flags="--headless=new --no-sandbox --disable-dev-shm-usage" --output=json --output-path=test-results/lighthouse-desktop.json --quiet
 ```
 
 Exit 1: `NO_NAVSTART`. The diagnostic was local/unthrottled with screen emulation disabled; even a completed score would not have been a production benchmark. The subsequent CSS-only ≤380 px clearance fix does not change that desktop surface. Owned preview/audit processes are stopped at handoff; no QA route or injected harness is in dist.

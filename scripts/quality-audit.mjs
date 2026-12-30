@@ -2,7 +2,7 @@ import { chromium } from "@playwright/test";
 import AxeBuilder from "@axe-core/playwright";
 import { mkdirSync, writeFileSync } from "node:fs";
 const base = "http://127.0.0.1:4183/portfolio/";
-mkdirSync("screenshots/final", { recursive: true });
+mkdirSync("test-results/quality", { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const results = [];
 for (const [name, width, height] of [
@@ -135,17 +135,17 @@ for (const [name, width, height] of [
         .waitFor({ state: "attached" });
     await page.waitForLoadState("networkidle");
     await page.screenshot({
-      path: `screenshots/final/${name}-detail-${id}.png`,
+      path: `test-results/quality/${name}-detail-${id}.png`,
     });
     await page.getByRole("link", { name: "Jump to experiment" }).click();
-    await page.screenshot({ path: `screenshots/final/${name}-demo-${id}.png` });
+    await page.screenshot({ path: `test-results/quality/${name}-demo-${id}.png` });
     await audit(`notebook:${id}`);
     await page.getByRole("button", { name: "Close notebook" }).click();
     await page.keyboard.press("Escape");
   }
   await page.goto(base + "#/ride");
   await page.getByRole("button", { name: "Start riding" }).waitFor();
-  await page.screenshot({ path: `screenshots/final/${name}-game-ready.png` });
+  await page.screenshot({ path: `test-results/quality/${name}-game-ready.png` });
   await audit("game-ready");
   await page.getByRole("button", { name: "Start riding" }).click();
   await page.keyboard.down("w");
@@ -172,7 +172,7 @@ for (const [name, width, height] of [
       }),
   );
   await page.keyboard.up("w");
-  await page.screenshot({ path: `screenshots/final/${name}-game-riding.png` });
+  await page.screenshot({ path: `test-results/quality/${name}-game-riding.png` });
   results.push({
     name,
     gameFrameTiming: timing,
@@ -187,16 +187,16 @@ for (const [name, width, height] of [
     })),
   });
   await page.getByRole("button", { name: "Pause ride", exact: true }).click();
-  await page.screenshot({ path: `screenshots/final/${name}-game-paused.png` });
+  await page.screenshot({ path: `test-results/quality/${name}-game-paused.png` });
   await audit("game-paused");
   await page.getByRole("button", { name: "Track editor", exact: true }).click();
-  await page.screenshot({ path: `screenshots/final/${name}-editor.png` });
+  await page.screenshot({ path: `test-results/quality/${name}-editor.png` });
   await audit("editor");
   results.push({ name, errors, bad });
   await context.close();
 }
 await browser.close();
-writeFileSync("docs/browser-quality.json", JSON.stringify(results, null, 2));
+writeFileSync("test-results/browser-quality.json", JSON.stringify(results, null, 2));
 console.log(
   JSON.stringify(
     results.filter(

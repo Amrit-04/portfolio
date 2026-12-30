@@ -10,7 +10,7 @@ export default defineConfig({
   forbidOnly: !!process.env.CI,
   retries: 0,
   workers: 1,
-  reporter: [["list"], ["json", { outputFile: "docs/e2e-results.json" }]],
+  reporter: [["list"], ["json", { outputFile: "test-results/e2e-results.json" }]],
   use: {
     baseURL: "http://127.0.0.1:4173/portfolio/",
     channel: "chrome",

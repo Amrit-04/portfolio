@@ -1,6 +1,6 @@
 import { chromium } from "@playwright/test";
 import { mkdirSync, writeFileSync } from "node:fs";
-const folder = process.argv[2] || "screenshots/adaptation-final";
+const folder = process.argv[2] || "test-results/adaptation-final";
 mkdirSync(folder, { recursive: true });
 const browser = await chromium.launch({ channel: "chrome", headless: true });
 const report = {
@@ -109,7 +109,7 @@ for (const [name, width, height] of [
   await page.close();
 }
 await browser.close();
-writeFileSync("docs/adaptation-visual.json", JSON.stringify(report, null, 2));
+writeFileSync("test-results/adaptation-visual.json", JSON.stringify(report, null, 2));
 console.log(report.states.filter((x) => x.errors || x.overflow));
 if (report.states.some((x) => x.errors?.length || x.bad?.length || x.overflow))
   process.exitCode = 1;
